@@ -9,7 +9,7 @@ This repository is a Laravel Rust application (currently beta) with Inertia, Rea
 - A verse-of-the-day contemplation view that can expand to the full passage
 - A theme setting that guides which readings appear
 - King James Version text stored in `database/data/kjv.json` and seeded into the `passages` table
-- An optional breathing animation, off by default, that stays still when `prefers-reduced-motion` is set
+- A breathing animation, on by default, that stays still when `prefers-reduced-motion` is set
 - Anonymous real-time presence on a Reverb presence channel
 - Saving a verse to the personal atlas, where saved readings are listed
 
