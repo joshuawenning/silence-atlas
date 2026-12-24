@@ -9,7 +9,7 @@ function NavLink({ href, children }: { href: string; children: ReactNode }) {
         <Link
             href={href}
             aria-current={current ? 'page' : undefined}
-            className={`border-b pb-1 transition-colors hover:text-ivory ${
+            className={`whitespace-nowrap border-b pb-1 transition-colors hover:text-ivory ${
                 current ? 'border-crimson text-ivory' : 'border-transparent text-mist'
             }`}
         >
@@ -27,6 +27,7 @@ export default function QuietLayout({ children }: { children: ReactNode }) {
                 </Link>
                 <nav className="flex items-center gap-6 text-sm tracking-[0.18em] uppercase">
                     <NavLink href="/">Contemplate</NavLink>
+                    <NavLink href="/bible">Bible</NavLink>
                     <NavLink href="/atlas">Atlas</NavLink>
                     <NavLink href="/settings">
                         <span className="sr-only">Settings</span>

@@ -7,7 +7,7 @@ This repository is a Laravel Rust application (currently beta) with Inertia, Rea
 ## What is here
 
 - A verse-of-the-day contemplation view that can reveal surrounding context
-- A reader for the whole Berean Standard Bible
+- A Bible link in the main navigation, opening a reader for the whole Berean Standard Bible
 - A theme setting that guides which readings appear, and an animation setting for the breath
 - Berean Standard Bible text stored in `database/data/bsb.json` and seeded into the `passages` table
 - A breathing animation, on by default, that can be turned off in Settings and stays still when `prefers-reduced-motion` is set

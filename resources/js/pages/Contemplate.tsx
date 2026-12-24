@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Head } from '@inertiajs/react';
 import { useState } from 'react';
 
 import { useBreathingPreference } from '../components/BreathingToggle';
@@ -101,12 +101,6 @@ export default function Contemplate({
                             </button>
                             <SaveVerseButton saved={saved} fields={{ slug: passage.slug }} />
                         </div>
-                        <Link
-                            href="/bible"
-                            className="text-xs tracking-[0.22em] text-mist uppercase transition-colors hover:text-ivory"
-                        >
-                            Read the whole Bible
-                        </Link>
                     </article>
                 ) : (
                     <p className="font-serif text-2xl text-mist">The reading is not yet ready.</p>
