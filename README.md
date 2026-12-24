@@ -12,7 +12,7 @@ This repository is a Laravel Rust application (currently beta) with Inertia, Rea
 - Berean Standard Bible text stored in `database/data/bsb.json` and seeded into the `passages` table
 - A breathing animation, on by default, that can be turned off in Settings and stays still when `prefers-reduced-motion` is set
 - Anonymous real-time presence on a Reverb presence channel
-- Saving the verse of the day with one click, or a Bible verse after highlighting it, with a link from the atlas back to that verse
+- Saving the verse of the day with one click, or a Bible verse after highlighting it; a saved atlas verse opens that reading in its chapter
 
 Accounts are not required. Presence uses a random visitor id stored in the session.
 

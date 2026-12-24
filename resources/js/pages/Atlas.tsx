@@ -37,14 +37,11 @@ export default function Atlas({ moments }: { moments: Moment[] }) {
                         {moments.map((moment) => (
                             <li key={moment.id} className="border-t border-ivory/10 pt-6">
                                 <p className="text-xs tracking-[0.22em] text-mist uppercase">{moment.reference}</p>
-                                <p className="mt-3 font-serif text-2xl leading-relaxed text-ivory">
-                                    {moment.verse_text}
-                                </p>
                                 <Link
                                     href={moment.href}
-                                    className="mt-4 inline-block text-xs tracking-[0.22em] text-mist uppercase transition-colors hover:text-ivory"
+                                    className="mt-3 block font-serif text-2xl leading-relaxed text-ivory transition-colors hover:text-ivory/80"
                                 >
-                                    Read this verse
+                                    {moment.verse_text}
                                 </Link>
                             </li>
                         ))}
