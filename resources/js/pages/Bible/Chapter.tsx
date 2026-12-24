@@ -1,4 +1,5 @@
 import { Head, Link } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 import SaveVerseButton from '../../components/SaveVerseButton';
 import QuietLayout from '../../layouts/QuietLayout';
@@ -27,6 +28,23 @@ export default function BibleChapter({
     next: number | null;
     saved: number[];
 }) {
+    const [target, setTarget] = useState('');
+
+    useEffect(() => {
+        const syncTarget = () => {
+            const id = window.location.hash.replace(/^#/, '');
+            setTarget(id);
+            if (id) {
+                document.getElementById(id)?.scrollIntoView({ block: 'center' });
+            }
+        };
+
+        syncTarget();
+        window.addEventListener('hashchange', syncTarget);
+
+        return () => window.removeEventListener('hashchange', syncTarget);
+    }, [slug, chapter, verses]);
+
     return (
         <QuietLayout>
             <Head title={`${book} ${chapter}`} />
@@ -47,14 +65,23 @@ export default function BibleChapter({
                 <div className="mt-10 flex flex-col gap-6">
                     {verses.map((verse) => {
                         const kept = saved.includes(verse.number);
+                        const focused = target === `verse-${verse.number}`;
 
                         return (
-                            <div key={verse.number} className="flex items-start gap-4">
+                            <div
+                                key={verse.number}
+                                id={`verse-${verse.number}`}
+                                className="flex scroll-mt-24 items-start gap-4"
+                            >
                                 <p className="flex-1 font-serif text-2xl leading-relaxed text-ivory">
                                     <span className="mr-3 align-super font-sans text-xs tracking-widest text-mist">
                                         {verse.number}
                                     </span>
-                                    {verse.text}
+                                    {focused ? (
+                                        <span className="rounded-sm bg-ivory/10 px-1">{verse.text}</span>
+                                    ) : (
+                                        verse.text
+                                    )}
                                 </p>
                                 <SaveVerseButton
                                     saved={kept}

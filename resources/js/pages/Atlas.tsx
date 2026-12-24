@@ -7,6 +7,7 @@ type Moment = {
     reference: string;
     verse_text: string;
     saved_at: string;
+    href: string;
 };
 
 export default function Atlas({ moments }: { moments: Moment[] }) {
@@ -39,6 +40,12 @@ export default function Atlas({ moments }: { moments: Moment[] }) {
                                 <p className="mt-3 font-serif text-2xl leading-relaxed text-ivory">
                                     {moment.verse_text}
                                 </p>
+                                <Link
+                                    href={moment.href}
+                                    className="mt-4 inline-block text-xs tracking-[0.22em] text-mist uppercase transition-colors hover:text-ivory"
+                                >
+                                    Read this verse
+                                </Link>
                             </li>
                         ))}
                     </ul>

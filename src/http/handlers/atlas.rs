@@ -13,6 +13,7 @@ struct SavedMoment {
     reference: String,
     verse_text: String,
     saved_at: String,
+    href: String,
 }
 
 #[laravel::input]
@@ -39,11 +40,20 @@ pub async fn show(session: Session) -> laravel::Result<Page> {
 
     let moments: Vec<SavedMoment> = moments
         .into_iter()
-        .map(|moment| SavedMoment {
-            id: moment.id,
-            reference: moment.passage.reference.clone(),
-            verse_text: moment.passage.verse_text.clone(),
-            saved_at: moment.saved_at.to_string(),
+        .map(|moment| {
+            let verse_number = moment.verse_number.unwrap_or(moment.passage.verse_start);
+            SavedMoment {
+                id: moment.id,
+                reference: moment.passage.reference.clone(),
+                verse_text: moment.passage.verse_text.clone(),
+                saved_at: moment.saved_at.to_string(),
+                href: format!(
+                    "/bible/{}/{}#verse-{}",
+                    bible::book_slug(&moment.passage.book),
+                    moment.passage.chapter,
+                    verse_number
+                ),
+            }
         })
         .collect();
 

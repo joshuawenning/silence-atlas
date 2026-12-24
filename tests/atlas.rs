@@ -33,7 +33,8 @@ async fn a_guest_can_save_and_unsave_the_verse_of_the_day(app: Application) {
         .assert_inertia()
         .component("Atlas")
         .has_count("moments", 1)
-        .equals("moments.0.reference", "Psalm 46:10");
+        .equals("moments.0.reference", "Psalm 46:10")
+        .equals("moments.0.href", "/bible/psalm/46#verse-10");
 
     let removed = app
         .delete("/atlas")
@@ -73,7 +74,8 @@ async fn a_guest_can_save_and_unsave_a_verse_from_the_bible(app: Application) {
         .assert_inertia()
         .component("Atlas")
         .has_count("moments", 1)
-        .equals("moments.0.reference", "John 14:27");
+        .equals("moments.0.reference", "John 14:27")
+        .equals("moments.0.href", "/bible/john/14#verse-27");
 
     let removed = app
         .delete("/atlas")
