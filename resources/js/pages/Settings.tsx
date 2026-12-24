@@ -41,9 +41,7 @@ export default function Settings({ theme, themes }: { theme: string; themes: str
                                         <span className="block text-sm tracking-[0.18em] text-ivory uppercase">
                                             {item}
                                         </span>
-                                        <span className="mt-1 block text-sm text-mist">
-                                            {THEME_COPY[item] ?? item}
-                                        </span>
+                                        <span className="mt-1 block text-sm text-mist">{THEME_COPY[item] ?? item}</span>
                                     </span>
                                 </label>
                             ))}

@@ -28,7 +28,10 @@ export default function Contemplate({ passage, theme }: { passage: Passage | nul
 
             <section className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-6 py-16 text-center sm:px-10">
                 {breathing.enabled ? (
-                    <div className="pointer-events-none absolute inset-0 flex items-center justify-center" aria-hidden="true">
+                    <div
+                        className="pointer-events-none absolute inset-0 flex items-center justify-center"
+                        aria-hidden="true"
+                    >
                         <div className="breath-orb h-72 w-72 rounded-full border border-ivory/25 bg-ivory/10 shadow-[0_0_80px_rgba(246,244,241,0.12)]" />
                     </div>
                 ) : null}
