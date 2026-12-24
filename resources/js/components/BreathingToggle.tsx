@@ -56,6 +56,7 @@ export default function BreathingToggle({
             disabled={reducedMotion}
             className="flex items-center gap-3 text-xs tracking-[0.22em] text-ivory uppercase transition-colors hover:text-ivory disabled:cursor-default disabled:opacity-50"
             aria-pressed={enabled}
+            aria-label={enabled ? 'Turn animation off' : 'Turn animation on'}
         >
             <span
                 className={`inline-block h-3 w-3 rounded-full border ${
@@ -63,7 +64,7 @@ export default function BreathingToggle({
                 }`}
                 aria-hidden="true"
             />
-            Breath {enabled ? 'on' : 'off'}
+            <span className="inline-block w-7 text-left">{enabled ? 'On' : 'Off'}</span>
         </button>
     );
 }
