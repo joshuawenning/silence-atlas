@@ -1,4 +1,4 @@
-import { Head } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
 import { useState } from 'react';
 
 import BreathingToggle, { useBreathingPreference } from '../components/BreathingToggle';
@@ -64,13 +64,29 @@ export default function Contemplate({ passage, theme }: { passage: Passage | nul
                                 : passage.verse.text}
                         </blockquote>
 
-                        <button
-                            type="button"
-                            onClick={() => setExpanded((current) => !current)}
-                            className="text-xs tracking-[0.22em] text-mist uppercase transition-colors hover:text-ivory"
-                        >
-                            {expanded ? 'Return to the verse' : 'Read the passage'}
-                        </button>
+                        <div className="flex items-center gap-8">
+                            <button
+                                type="button"
+                                onClick={() => setExpanded((current) => !current)}
+                                className="text-xs tracking-[0.22em] text-mist uppercase transition-colors hover:text-ivory"
+                            >
+                                {expanded ? 'Return to the verse' : 'Read the passage'}
+                            </button>
+                            <Form action="/atlas" method="post">
+                                {({ processing }) => (
+                                    <>
+                                        <input type="hidden" name="slug" value={passage.slug} />
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="text-xs tracking-[0.22em] text-mist uppercase transition-colors hover:text-ivory"
+                                        >
+                                            Save verse
+                                        </button>
+                                    </>
+                                )}
+                            </Form>
+                        </div>
                     </article>
                 ) : (
                     <p className="font-serif text-2xl text-mist">The reading is not yet ready.</p>

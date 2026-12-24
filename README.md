@@ -11,7 +11,7 @@ This repository is a Laravel Rust application (currently beta) with Inertia, Rea
 - King James Version text stored in `database/data/kjv.json` and seeded into the `passages` table
 - An optional breathing animation, off by default, that stays still when `prefers-reduced-motion` is set
 - Anonymous real-time presence on a Reverb presence channel
-- A foundation for a personal atlas: `atlas_moments` records and a placeholder `/atlas` view
+- Saving a verse to the personal atlas, where saved readings are listed
 
 Accounts are not required. Presence uses a random visitor id stored in the session.
 
@@ -115,7 +115,8 @@ Tests use SQLite and do not need a separate database server.
 | Method | Path | Purpose |
 | --- | --- | --- |
 | `GET` | `/` | Contemplate the verse of the day |
-| `GET` | `/atlas` | Personal atlas placeholder |
+| `GET` | `/atlas` | Saved verses |
+| `POST` | `/atlas` | Save the current verse |
 | `GET` | `/settings` | Choose a theme for the verse of the day |
 | `POST` | `/settings` | Save the selected theme |
 | `POST` | `/broadcasting/auth` | Authorize Echo subscriptions, including guest presence |
@@ -126,7 +127,7 @@ Tests use SQLite and do not need a separate database server.
 
 **passages** — slug, reference, book, chapter, verse range, translation, featured verse text, full passage text, sort order.
 
-**atlas_moments** — visitor key, optional user, passage, optional verse number and note, optional constellation coordinates, saved-at timestamp. This is the store the constellation view will read later.
+**atlas_moments** — visitor key, optional user, passage, optional verse number and note, optional constellation coordinates, saved-at timestamp.
 
 ## Scripture
 
