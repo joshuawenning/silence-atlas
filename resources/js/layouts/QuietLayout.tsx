@@ -1,5 +1,5 @@
 import { Link, usePage } from '@inertiajs/react';
-import type { ReactNode } from 'react';
+import { useEffect, useState, type ReactNode } from 'react';
 
 function NavLink({ href, children }: { href: string; children: ReactNode }) {
     const { url } = usePage();
@@ -19,6 +19,21 @@ function NavLink({ href, children }: { href: string; children: ReactNode }) {
 }
 
 export default function QuietLayout({ children }: { children: ReactNode }) {
+    const status = usePage().props.status;
+    const [notice, setNotice] = useState<string | null>(null);
+
+    useEffect(() => {
+        if (status !== 'Verse saved.') {
+            setNotice(null);
+            return;
+        }
+
+        setNotice('Verse saved');
+        const timer = window.setTimeout(() => setNotice(null), 2400);
+
+        return () => window.clearTimeout(timer);
+    }, [status]);
+
     return (
         <div className="flex min-h-screen flex-col bg-charcoal text-ivory">
             <header className="flex items-center justify-between gap-2 px-3 py-6 sm:gap-6 sm:px-10 sm:py-8">
@@ -47,6 +62,14 @@ export default function QuietLayout({ children }: { children: ReactNode }) {
                 </nav>
             </header>
             <main className="flex flex-1 flex-col">{children}</main>
+            {notice ? (
+                <p
+                    role="status"
+                    className="saved-notice pointer-events-none fixed bottom-8 left-1/2 -translate-x-1/2 text-xs tracking-[0.22em] text-mist uppercase"
+                >
+                    {notice}
+                </p>
+            ) : null}
         </div>
     );
 }

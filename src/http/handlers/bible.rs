@@ -1,3 +1,5 @@
+use std::collections::BTreeMap;
+
 use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
@@ -33,7 +35,7 @@ pub async fn show_chapter(session: Session, Params((slug, chapter)): Params<(Str
     let translation = bible::bible()?.translation.clone();
     let previous = (chapter.number > 1).then_some(chapter.number - 1);
     let next = (chapter.number < book.chapters.len() as i64).then_some(chapter.number + 1);
-    let saved = saved_verses(&session, &book.name, chapter.number).await?;
+    let (saved, highlights) = saved_verses(&session, &book.name, chapter.number).await?;
 
     Ok(inertia::render(
         "Bible/Chapter",
@@ -46,20 +48,36 @@ pub async fn show_chapter(session: Session, Params((slug, chapter)): Params<(Str
             previous,
             next,
             saved,
+            highlights,
         },
     ))
 }
 
-async fn saved_verses(session: &Session, book: &str, chapter: i64) -> laravel::Result<Vec<i64>> {
+async fn saved_verses(
+    session: &Session,
+    book: &str,
+    chapter: i64,
+) -> laravel::Result<(Vec<i64>, BTreeMap<i64, String>)> {
     let moments = AtlasMoment::query()
         .filter(AtlasMoment::visitor_key.eq(visitor::id(session)))
         .with(AtlasMoment::passage)
         .get()
         .await?;
 
-    Ok(moments
-        .into_iter()
-        .filter(|moment| moment.passage.book == book && moment.passage.chapter == chapter)
-        .map(|moment| moment.verse_number.unwrap_or(moment.passage.verse_start))
-        .collect())
+    let mut saved = Vec::new();
+    let mut highlights = BTreeMap::new();
+
+    for moment in moments {
+        if moment.passage.book != book || moment.passage.chapter != chapter {
+            continue;
+        }
+
+        let verse_number = moment.verse_number.unwrap_or(moment.passage.verse_start);
+        saved.push(verse_number);
+        if let Some(highlight) = moment.highlight {
+            highlights.insert(verse_number, highlight);
+        }
+    }
+
+    Ok((saved, highlights))
 }

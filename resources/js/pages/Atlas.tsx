@@ -1,16 +1,24 @@
-import { Head, Link } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 
+import SaveVerseButton from '../components/SaveVerseButton';
 import QuietLayout from '../layouts/QuietLayout';
 
 type Moment = {
     id: number;
+    slug: string;
     reference: string;
     verse_text: string;
+    highlight: string | null;
     saved_at: string;
     href: string;
 };
 
 export default function Atlas({ moments }: { moments: Moment[] }) {
+    const removed = usePage().flash.removed;
+    const removedHighlight = usePage().flash.removed_highlight;
+    const removedSlug = typeof removed === 'string' ? removed : null;
+    const undoHighlight = typeof removedHighlight === 'string' ? removedHighlight : null;
+
     return (
         <QuietLayout>
             <Head title="Atlas" />
@@ -30,21 +38,44 @@ export default function Atlas({ moments }: { moments: Moment[] }) {
                     <span className="absolute top-24 left-[64%] h-1 w-1 rounded-full bg-ivory/35" />
                 </div>
 
+                {removedSlug ? (
+                    <div className="mt-8 flex items-center gap-6 text-xs tracking-[0.22em] text-mist uppercase">
+                        <p>Verse removed</p>
+                        <Form action="/atlas" method="post">
+                            {({ processing }) => (
+                                <>
+                                    <input type="hidden" name="slug" value={removedSlug} />
+                                    {undoHighlight ? (
+                                        <input type="hidden" name="highlight" value={undoHighlight} />
+                                    ) : null}
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="text-ivory transition-colors hover:text-ivory/80"
+                                    >
+                                        Undo
+                                    </button>
+                                </>
+                            )}
+                        </Form>
+                    </div>
+                ) : null}
+
                 {moments.length === 0 ? (
                     <p className="mt-8 text-xs tracking-[0.22em] text-mist uppercase">No moments saved yet</p>
                 ) : (
                     <ul className="mt-10 flex w-full max-w-xl flex-col gap-8 text-left">
                         {moments.map((moment) => (
                             <li key={moment.id} className="border-t border-ivory/10 pt-6">
-                                <p className="text-xs tracking-[0.22em] text-mist uppercase">{moment.reference}</p>
-                                <p className="mt-3 font-serif text-2xl leading-relaxed text-ivory">
-                                    {moment.verse_text}
-                                </p>
+                                <div className="flex items-start justify-between gap-4">
+                                    <p className="text-xs tracking-[0.22em] text-mist uppercase">{moment.reference}</p>
+                                    <SaveVerseButton saved fields={{ slug: moment.slug }} />
+                                </div>
                                 <Link
                                     href={moment.href}
-                                    className="mt-4 inline-block text-xs tracking-[0.22em] text-mist uppercase transition-colors hover:text-ivory"
+                                    className="mt-3 block font-serif text-2xl leading-relaxed text-ivory transition-colors hover:text-ivory/80"
                                 >
-                                    Read this verse
+                                    <VerseText text={moment.verse_text} highlight={moment.highlight} />
                                 </Link>
                             </li>
                         ))}
@@ -59,5 +90,24 @@ export default function Atlas({ moments }: { moments: Moment[] }) {
                 </Link>
             </section>
         </QuietLayout>
+    );
+}
+
+function VerseText({ text, highlight }: { text: string; highlight: string | null }) {
+    if (!highlight) {
+        return text;
+    }
+
+    const start = text.indexOf(highlight);
+    if (start === -1) {
+        return text;
+    }
+
+    return (
+        <>
+            {text.slice(0, start)}
+            <span className="rounded-sm bg-ivory/10 px-1">{highlight}</span>
+            {text.slice(start + highlight.length)}
+        </>
     );
 }

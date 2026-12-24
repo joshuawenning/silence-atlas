@@ -1,5 +1,5 @@
 use laravel::inertia::{self, Page, props};
-use laravel::model::create;
+use laravel::model::{create, update};
 use laravel::prelude::*;
 use serde::Serialize;
 
@@ -10,8 +10,10 @@ use crate::visitor;
 #[derive(Serialize)]
 struct SavedMoment {
     id: u64,
+    slug: String,
     reference: String,
     verse_text: String,
+    highlight: Option<String>,
     saved_at: String,
     href: String,
 }
@@ -27,6 +29,8 @@ pub struct SaveMoment {
     chapter: Option<i64>,
     #[validate(required_without(slug), min_value(1))]
     verse: Option<i64>,
+    #[validate(max_length(2000))]
+    highlight: Option<String>,
 }
 
 pub async fn show(session: Session) -> laravel::Result<Page> {
@@ -44,8 +48,10 @@ pub async fn show(session: Session) -> laravel::Result<Page> {
             let verse_number = moment.verse_number.unwrap_or(moment.passage.verse_start);
             SavedMoment {
                 id: moment.id,
+                slug: moment.passage.slug.clone(),
                 reference: moment.passage.reference.clone(),
                 verse_text: moment.passage.verse_text.clone(),
+                highlight: moment.highlight.clone(),
                 saved_at: moment.saved_at.to_string(),
                 href: format!(
                     "/bible/{}/{}#verse-{}",
@@ -63,26 +69,32 @@ pub async fn show(session: Session) -> laravel::Result<Page> {
 pub async fn store(session: Session, Valid(input): Valid<SaveMoment>) -> laravel::Result<Redirect> {
     let visitor_key = visitor::id(&session);
     let (passage, verse_number) = resolve_passage(&input).await?;
+    let highlight = kept_highlight(&passage, input.highlight.as_deref());
 
-    AtlasMoment::first_or_create(
+    let mut moment = AtlasMoment::first_or_create(
         AtlasMoment::visitor_key.eq(&visitor_key) & AtlasMoment::passage_id.eq(passage.id),
         create!(AtlasMoment {
             visitor_key,
             passage_id: passage.id,
             verse_number,
+            highlight: highlight.clone(),
             saved_at: laravel::now(),
             ..
         }),
     )
     .await?;
 
-    Ok(redirect_after_save(&input).with("status", "Verse saved."))
+    if moment.highlight != highlight {
+        update!(moment { highlight }).await?;
+    }
+
+    Ok(Redirect::back().with("status", "Verse saved."))
 }
 
 pub async fn destroy(session: Session, Valid(input): Valid<SaveMoment>) -> laravel::Result<Redirect> {
     let visitor_key = visitor::id(&session);
     let Some(passage) = find_passage(&input).await? else {
-        return Ok(redirect_after_save(&input).with("status", "Verse removed."));
+        return Ok(Redirect::back().with("status", "Verse removed."));
     };
 
     if let Some(moment) = AtlasMoment::query()
@@ -90,10 +102,24 @@ pub async fn destroy(session: Session, Valid(input): Valid<SaveMoment>) -> larav
         .first()
         .await?
     {
+        let highlight = moment.highlight.clone();
         moment.delete().await?;
+        inertia::flash("removed", passage.slug.clone())?;
+        if let Some(highlight) = highlight {
+            inertia::flash("removed_highlight", highlight)?;
+        }
     }
 
-    Ok(redirect_after_save(&input).with("status", "Verse removed."))
+    Ok(Redirect::back().with("status", "Verse removed."))
+}
+
+fn kept_highlight(passage: &Passage, highlight: Option<&str>) -> Option<String> {
+    let highlight = highlight?.trim();
+    if highlight.is_empty() || !passage.verse_text.contains(highlight) {
+        return None;
+    }
+
+    Some(highlight.to_string())
 }
 
 async fn resolve_passage(input: &SaveMoment) -> laravel::Result<(Passage, i64)> {
@@ -167,13 +193,4 @@ async fn find_passage(input: &SaveMoment) -> laravel::Result<Option<Passage>> {
 
     let slug = format!("{}-{}-{}", book.slug, chapter, verse_number);
     Passage::query().filter(Passage::slug.eq(&slug)).first().await
-}
-
-fn redirect_after_save(input: &SaveMoment) -> Redirect {
-    match (input.book_slug.as_deref(), input.chapter, input.verse) {
-        (Some(book_slug), Some(chapter), Some(_)) if input.slug.is_none() => {
-            Redirect::to(format!("/bible/{book_slug}/{chapter}"))
-        }
-        _ => Redirect::to("/"),
-    }
 }

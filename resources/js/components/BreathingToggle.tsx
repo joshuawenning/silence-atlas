@@ -52,19 +52,25 @@ export default function BreathingToggle({
     return (
         <button
             type="button"
+            role="switch"
             onClick={onToggle}
             disabled={reducedMotion}
-            className="flex items-center gap-3 text-xs tracking-[0.22em] text-ivory uppercase transition-colors hover:text-ivory disabled:cursor-default disabled:opacity-50"
-            aria-pressed={enabled}
+            className="inline-flex items-center disabled:cursor-default disabled:opacity-50"
+            aria-checked={enabled}
             aria-label={enabled ? 'Turn animation off' : 'Turn animation on'}
         >
             <span
-                className={`inline-block h-3 w-3 rounded-full border ${
-                    enabled ? 'border-crimson bg-crimson/80' : 'border-mist bg-transparent'
+                className={`relative inline-flex h-6 w-11 items-center rounded-full border transition-colors ${
+                    enabled ? 'border-crimson bg-crimson/80' : 'border-mist/70 bg-transparent'
                 }`}
                 aria-hidden="true"
-            />
-            <span className="inline-block w-7 text-left">{enabled ? 'On' : 'Off'}</span>
+            >
+                <span
+                    className={`inline-block h-4 w-4 rounded-full bg-ivory transition-transform ${
+                        enabled ? 'translate-x-6' : 'translate-x-1'
+                    }`}
+                />
+            </span>
         </button>
     );
 }

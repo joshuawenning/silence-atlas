@@ -36,5 +36,6 @@ async fn a_chapter_can_be_read_in_full(app: Application) {
         .equals("book", "John")
         .equals("chapter", 14)
         .has("verses")
-        .equals("saved", Vec::<i64>::new());
+        .equals("saved", Vec::<i64>::new())
+        .has("highlights");
 }
