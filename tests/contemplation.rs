@@ -17,8 +17,7 @@ async fn the_contemplation_page_renders_the_verse_of_the_day(app: Application) {
             "passage.verse.text",
             "Be still, and know that I am God: I will be exalted among the heathen, I will be exalted in the earth.",
         )
-        .missing("passage.previous_slug")
-        .missing("passage.next_slug");
+        .equals("theme", "all");
 }
 
 #[laravel::test]

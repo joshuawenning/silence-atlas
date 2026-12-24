@@ -3,6 +3,8 @@ use serde::{Deserialize, Serialize};
 
 const CATALOG_JSON: &str = include_str!("../database/data/kjv.json");
 
+pub const THEMES: [&str; 5] = ["all", "stillness", "rest", "peace", "waiting"];
+
 #[derive(Debug, Clone, Deserialize)]
 pub struct Catalog {
     pub translation: String,
@@ -17,6 +19,8 @@ pub struct CatalogPassage {
     pub chapter: i64,
     pub verse_start: i64,
     pub verse_end: i64,
+    #[serde(default)]
+    pub themes: Vec<String>,
     pub verses: Vec<Verse>,
 }
 
@@ -48,18 +52,33 @@ pub fn featured_verse(passage: &CatalogPassage) -> Option<Verse> {
         .or_else(|| passage.verses.first().cloned())
 }
 
-pub fn verse_of_the_day() -> laravel::Result<Option<ContemplationPassage>> {
-    verse_for_day(laravel::time::today())
+pub fn normalize_theme(theme: Option<&str>) -> &'static str {
+    THEMES
+        .iter()
+        .copied()
+        .find(|known| Some(*known) == theme)
+        .unwrap_or("all")
 }
 
-pub fn verse_for_day(day: Date) -> laravel::Result<Option<ContemplationPassage>> {
+pub fn verse_of_the_day(theme: &str) -> laravel::Result<Option<ContemplationPassage>> {
+    verse_for_day(laravel::time::today(), theme)
+}
+
+pub fn verse_for_day(day: Date, theme: &str) -> laravel::Result<Option<ContemplationPassage>> {
     let catalog = catalog()?;
-    if catalog.passages.is_empty() {
+    let theme = normalize_theme(Some(theme));
+    let passages: Vec<&CatalogPassage> = catalog
+        .passages
+        .iter()
+        .filter(|passage| theme == "all" || passage.themes.iter().any(|item| item == theme))
+        .collect();
+
+    if passages.is_empty() {
         return Ok(None);
     }
 
-    let index = day_index(day) % catalog.passages.len();
-    contemplation_passage(&catalog, &catalog.passages[index])
+    let index = day_index(day) % passages.len();
+    contemplation_passage(&catalog, passages[index])
 }
 
 fn contemplation_passage(catalog: &Catalog, passage: &CatalogPassage) -> laravel::Result<Option<ContemplationPassage>> {

@@ -15,6 +15,9 @@ export default function QuietLayout({ children }: { children: ReactNode }) {
                     <Link href="/atlas" className="transition-colors hover:text-ivory">
                         Atlas
                     </Link>
+                    <Link href="/settings" className="transition-colors hover:text-ivory">
+                        Settings
+                    </Link>
                 </nav>
             </header>
             <main className="flex flex-1 flex-col">{children}</main>

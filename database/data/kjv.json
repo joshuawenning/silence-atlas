@@ -8,6 +8,7 @@
             "chapter": 46,
             "verse_start": 10,
             "verse_end": 10,
+            "themes": ["stillness"],
             "verses": [
                 {
                     "number": 10,
@@ -22,6 +23,7 @@
             "chapter": 23,
             "verse_start": 1,
             "verse_end": 3,
+            "themes": ["rest"],
             "verses": [
                 {
                     "number": 1,
@@ -44,6 +46,7 @@
             "chapter": 11,
             "verse_start": 28,
             "verse_end": 30,
+            "themes": ["rest"],
             "verses": [
                 {
                     "number": 28,
@@ -66,6 +69,7 @@
             "chapter": 30,
             "verse_start": 15,
             "verse_end": 15,
+            "themes": ["rest", "stillness"],
             "verses": [
                 {
                     "number": 15,
@@ -80,6 +84,7 @@
             "chapter": 14,
             "verse_start": 27,
             "verse_end": 27,
+            "themes": ["peace"],
             "verses": [
                 {
                     "number": 27,
@@ -94,6 +99,7 @@
             "chapter": 4,
             "verse_start": 6,
             "verse_end": 7,
+            "themes": ["peace"],
             "verses": [
                 {
                     "number": 6,
@@ -112,6 +118,7 @@
             "chapter": 19,
             "verse_start": 11,
             "verse_end": 12,
+            "themes": ["stillness"],
             "verses": [
                 {
                     "number": 11,
@@ -130,6 +137,7 @@
             "chapter": 3,
             "verse_start": 25,
             "verse_end": 26,
+            "themes": ["waiting"],
             "verses": [
                 {
                     "number": 25,

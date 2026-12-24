@@ -18,7 +18,7 @@ type Passage = {
     verses: Verse[];
 };
 
-export default function Contemplate({ passage }: { passage: Passage | null }) {
+export default function Contemplate({ passage, theme }: { passage: Passage | null; theme: string }) {
     const [expanded, setExpanded] = useState(false);
     const breathing = useBreathingPreference();
 
@@ -36,7 +36,15 @@ export default function Contemplate({ passage }: { passage: Passage | null }) {
 
                 {passage ? (
                     <article className="relative z-10 flex flex-col items-center gap-10">
-                        <p className="text-xs tracking-[0.28em] text-mist uppercase">Verse of the day</p>
+                        <p className="text-xs tracking-[0.28em] text-mist uppercase">
+                            Verse of the day
+                            {theme !== 'all' ? (
+                                <>
+                                    <span className="mx-3 text-crimson">·</span>
+                                    {theme}
+                                </>
+                            ) : null}
+                        </p>
                         <p className="text-xs tracking-[0.28em] text-mist uppercase">
                             {passage.reference}
                             <span className="mx-3 text-crimson">·</span>
