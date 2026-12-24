@@ -8,9 +8,9 @@ This repository is a Laravel Rust application (currently beta) with Inertia, Rea
 
 - A verse-of-the-day contemplation view that can reveal surrounding context
 - A reader for the whole Berean Standard Bible
-- A theme setting that guides which readings appear
+- A theme setting that guides which readings appear, and an animation setting for the breath
 - Berean Standard Bible text stored in `database/data/bsb.json` and seeded into the `passages` table
-- A breathing animation, on by default, that stays still when `prefers-reduced-motion` is set
+- A breathing animation, on by default, that can be turned off in Settings and stays still when `prefers-reduced-motion` is set
 - Anonymous real-time presence on a Reverb presence channel
 - Saving a verse from the daily reading or the Bible reader to the personal atlas, with a link back to that verse
 
@@ -109,6 +109,7 @@ Tests use SQLite and do not need a separate database server.
 | `database/migrations/` | Users, sessions, cache, jobs, passages, atlas moments |
 | `database/seeders/` | Passage seeder |
 | `resources/js/pages/Contemplate.tsx` | Single-verse view, expand, breath, presence |
+| `resources/js/pages/Settings.tsx` | Theme and animation settings |
 | `resources/js/pages/Atlas.tsx` | Constellation placeholder |
 | `resources/js/components/` | Breathing toggle, presence count, and save control |
 

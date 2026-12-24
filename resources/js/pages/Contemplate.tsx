@@ -1,7 +1,7 @@
 import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 
-import BreathingToggle, { useBreathingPreference } from '../components/BreathingToggle';
+import { useBreathingPreference } from '../components/BreathingToggle';
 import LocalClock from '../components/LocalClock';
 import PresenceCount from '../components/PresenceCount';
 import SaveVerseButton from '../components/SaveVerseButton';
@@ -118,11 +118,6 @@ export default function Contemplate({
                     <LocalClock />
                     <PresenceCount />
                 </div>
-                <BreathingToggle
-                    enabled={breathing.enabled}
-                    reducedMotion={breathing.reducedMotion}
-                    onToggle={breathing.toggle}
-                />
             </footer>
         </QuietLayout>
     );
