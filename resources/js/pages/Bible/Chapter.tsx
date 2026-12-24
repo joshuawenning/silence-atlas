@@ -1,5 +1,8 @@
 import { Head, Link } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
+import SaveVerseButton from '../../components/SaveVerseButton';
+import { selectedVerseNumbers } from '../../components/verseSelection';
 import QuietLayout from '../../layouts/QuietLayout';
 
 type Verse = {
@@ -15,6 +18,7 @@ export default function BibleChapter({
     translation,
     previous,
     next,
+    saved,
 }: {
     book: string;
     slug: string;
@@ -23,7 +27,34 @@ export default function BibleChapter({
     translation: string;
     previous: number | null;
     next: number | null;
+    saved: number[];
 }) {
+    const [target, setTarget] = useState('');
+    const [highlighted, setHighlighted] = useState<number[]>([]);
+
+    useEffect(() => {
+        const syncTarget = () => {
+            const id = window.location.hash.replace(/^#/, '');
+            setTarget(id);
+            if (id) {
+                document.getElementById(id)?.scrollIntoView({ block: 'center' });
+            }
+        };
+
+        syncTarget();
+        window.addEventListener('hashchange', syncTarget);
+
+        return () => window.removeEventListener('hashchange', syncTarget);
+    }, [slug, chapter, verses]);
+
+    useEffect(() => {
+        const syncHighlight = () => setHighlighted(selectedVerseNumbers());
+
+        document.addEventListener('selectionchange', syncHighlight);
+
+        return () => document.removeEventListener('selectionchange', syncHighlight);
+    }, []);
+
     return (
         <QuietLayout>
             <Head title={`${book} ${chapter}`} />
@@ -42,14 +73,43 @@ export default function BibleChapter({
                 </p>
 
                 <div className="mt-10 flex flex-col gap-6">
-                    {verses.map((verse) => (
-                        <p key={verse.number} className="font-serif text-2xl leading-relaxed text-ivory">
-                            <span className="mr-3 align-super font-sans text-xs tracking-widest text-mist">
-                                {verse.number}
-                            </span>
-                            {verse.text}
-                        </p>
-                    ))}
+                    {verses.map((verse) => {
+                        const kept = saved.includes(verse.number);
+                        const focused = target === `verse-${verse.number}`;
+                        const showBookmark = highlighted.includes(verse.number);
+
+                        return (
+                            <div
+                                key={verse.number}
+                                id={`verse-${verse.number}`}
+                                data-verse={verse.number}
+                                className="flex scroll-mt-24 items-start gap-4"
+                            >
+                                <p className="flex-1 font-serif text-2xl leading-relaxed text-ivory">
+                                    <span className="mr-3 align-super font-sans text-xs tracking-widest text-mist">
+                                        {verse.number}
+                                    </span>
+                                    {focused ? (
+                                        <span className="rounded-sm bg-ivory/10 px-1">{verse.text}</span>
+                                    ) : (
+                                        verse.text
+                                    )}
+                                </p>
+                                <div className="flex h-5 w-5 shrink-0 items-start justify-center">
+                                    {showBookmark ? (
+                                        <SaveVerseButton
+                                            saved={kept}
+                                            fields={{
+                                                book_slug: slug,
+                                                chapter,
+                                                verse: verse.number,
+                                            }}
+                                        />
+                                    ) : null}
+                                </div>
+                            </div>
+                        );
+                    })}
                 </div>
 
                 <div className="mt-12 flex items-center justify-between text-xs tracking-[0.22em] text-mist uppercase">

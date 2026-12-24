@@ -1,5 +1,6 @@
 import { Form, Head } from '@inertiajs/react';
 
+import BreathingToggle, { useBreathingPreference } from '../components/BreathingToggle';
 import QuietLayout from '../layouts/QuietLayout';
 
 const THEME_COPY: Record<string, string> = {
@@ -11,6 +12,8 @@ const THEME_COPY: Record<string, string> = {
 };
 
 export default function Settings({ theme, themes }: { theme: string; themes: string[] }) {
+    const breathing = useBreathingPreference();
+
     return (
         <QuietLayout>
             <Head title="Settings" />
@@ -55,6 +58,20 @@ export default function Settings({ theme, themes }: { theme: string; themes: str
                         </>
                     )}
                 </Form>
+
+                <div className="mt-16 border-t border-ivory/10 pt-10">
+                    <h2 className="font-serif text-3xl text-ivory">Animation</h2>
+                    <p className="mt-4 max-w-md text-base leading-8 text-mist">
+                        The breath can rest while you read. It stays still when the system asks for reduced motion.
+                    </p>
+                    <div className="mt-8">
+                        <BreathingToggle
+                            enabled={breathing.enabled}
+                            reducedMotion={breathing.reducedMotion}
+                            onToggle={breathing.toggle}
+                        />
+                    </div>
+                </div>
             </section>
         </QuietLayout>
     );

@@ -35,5 +35,6 @@ async fn a_chapter_can_be_read_in_full(app: Application) {
         .component("Bible/Chapter")
         .equals("book", "John")
         .equals("chapter", 14)
-        .has("verses");
+        .has("verses")
+        .equals("saved", Vec::<i64>::new());
 }

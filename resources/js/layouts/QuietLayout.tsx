@@ -9,7 +9,7 @@ function NavLink({ href, children }: { href: string; children: ReactNode }) {
         <Link
             href={href}
             aria-current={current ? 'page' : undefined}
-            className={`border-b pb-1 transition-colors hover:text-ivory ${
+            className={`whitespace-nowrap border-b pb-1 transition-colors hover:text-ivory ${
                 current ? 'border-crimson text-ivory' : 'border-transparent text-mist'
             }`}
         >
@@ -21,18 +21,19 @@ function NavLink({ href, children }: { href: string; children: ReactNode }) {
 export default function QuietLayout({ children }: { children: ReactNode }) {
     return (
         <div className="flex min-h-screen flex-col bg-charcoal text-ivory">
-            <header className="flex items-center justify-between px-6 py-8 sm:px-10">
-                <Link href="/" className="font-serif text-xl tracking-wide text-ivory">
+            <header className="flex items-center justify-between gap-2 px-3 py-6 sm:gap-6 sm:px-10 sm:py-8">
+                <Link href="/" className="shrink-0 font-serif text-sm tracking-wide text-ivory sm:text-xl">
                     Silence Atlas
                 </Link>
-                <nav className="flex items-center gap-6 text-sm tracking-[0.18em] uppercase">
+                <nav className="flex min-w-0 items-center gap-2 text-[0.58rem] tracking-[0.08em] uppercase sm:gap-6 sm:text-sm sm:tracking-[0.18em]">
                     <NavLink href="/">Contemplate</NavLink>
+                    <NavLink href="/bible">Bible</NavLink>
                     <NavLink href="/atlas">Atlas</NavLink>
                     <NavLink href="/settings">
                         <span className="sr-only">Settings</span>
                         <svg
                             viewBox="0 0 24 24"
-                            className="h-5 w-5"
+                            className="h-4 w-4 sm:h-5 sm:w-5"
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="1.5"

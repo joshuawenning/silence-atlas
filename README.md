@@ -7,12 +7,12 @@ This repository is a Laravel Rust application (currently beta) with Inertia, Rea
 ## What is here
 
 - A verse-of-the-day contemplation view that can reveal surrounding context
-- A reader for the whole Berean Standard Bible
-- A theme setting that guides which readings appear
+- A Bible link in the main navigation, opening a reader for the whole Berean Standard Bible
+- A theme setting that guides which readings appear, and an animation setting for the breath
 - Berean Standard Bible text stored in `database/data/bsb.json` and seeded into the `passages` table
-- A breathing animation, on by default, that stays still when `prefers-reduced-motion` is set
+- A breathing animation, on by default, that can be turned off in Settings and stays still when `prefers-reduced-motion` is set
 - Anonymous real-time presence on a Reverb presence channel
-- Saving a verse to the personal atlas, where saved readings are listed
+- Saving a verse from the daily reading or the Bible reader after highlighting it, with a link from the atlas back to that verse
 
 Accounts are not required. Presence uses a random visitor id stored in the session.
 
@@ -109,8 +109,9 @@ Tests use SQLite and do not need a separate database server.
 | `database/migrations/` | Users, sessions, cache, jobs, passages, atlas moments |
 | `database/seeders/` | Passage seeder |
 | `resources/js/pages/Contemplate.tsx` | Single-verse view, expand, breath, presence |
+| `resources/js/pages/Settings.tsx` | Theme and animation settings |
 | `resources/js/pages/Atlas.tsx` | Constellation placeholder |
-| `resources/js/components/` | Breathing toggle and presence count |
+| `resources/js/components/` | Breathing toggle, presence count, clock, and save control |
 
 ## Routes
 
@@ -118,8 +119,8 @@ Tests use SQLite and do not need a separate database server.
 | --- | --- | --- |
 | `GET` | `/` | Contemplate the verse of the day |
 | `GET` | `/atlas` | Saved verses |
-| `POST` | `/atlas` | Save the current verse |
-| `DELETE` | `/atlas` | Unsave the current verse |
+| `POST` | `/atlas` | Save a verse from the daily reading or the Bible |
+| `DELETE` | `/atlas` | Unsave a saved verse |
 | `GET` | `/settings` | Choose a theme for the verse of the day |
 | `GET` | `/bible` | Browse the whole Bible |
 | `GET` | `/bible/{book}` | List a book's chapters |
