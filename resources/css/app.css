@@ -25,6 +25,10 @@ body {
     color: var(--color-ivory);
 }
 
+body {
+    text-wrap: balance;
+}
+
 @keyframes breathe {
     0%,
     100% {
