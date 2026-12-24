@@ -28,7 +28,21 @@ export default function QuietLayout({ children }: { children: ReactNode }) {
                 <nav className="flex items-center gap-6 text-sm tracking-[0.18em] uppercase">
                     <NavLink href="/">Contemplate</NavLink>
                     <NavLink href="/atlas">Atlas</NavLink>
-                    <NavLink href="/settings">Settings</NavLink>
+                    <NavLink href="/settings">
+                        <span className="sr-only">Settings</span>
+                        <svg
+                            viewBox="0 0 24 24"
+                            className="h-5 w-5"
+                            fill="none"
+                            stroke="currentColor"
+                            strokeWidth="1.5"
+                            strokeLinejoin="round"
+                            aria-hidden="true"
+                        >
+                            <circle cx="12" cy="12" r="3.15" />
+                            <path d="M10.49 2.92h3.02l1.23 2.47 2.61-.88 2.14 2.14-.88 2.61 2.47 1.23v3.02l-2.47 1.23.88 2.61-2.14 2.14-2.61-.88-1.23 2.47h-3.02l-1.23-2.47-2.61.88-2.14-2.14.88-2.61-2.47-1.23v-3.02l2.47-1.23-.88-2.61 2.14-2.14 2.61.88z" />
+                        </svg>
+                    </NavLink>
                 </nav>
             </header>
             <main className="flex flex-1 flex-col">{children}</main>

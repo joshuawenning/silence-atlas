@@ -1,7 +1,9 @@
 use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
 
-const CATALOG_JSON: &str = include_str!("../database/data/kjv.json");
+use crate::bible;
+
+const CATALOG_JSON: &str = include_str!("../database/data/bsb.json");
 
 pub const THEMES: [&str; 5] = ["all", "stillness", "rest", "peace", "waiting"];
 
@@ -31,12 +33,22 @@ pub struct Verse {
 }
 
 #[derive(Debug, Clone, Serialize)]
+pub struct ContextVerse {
+    pub number: i64,
+    pub text: String,
+    pub featured: bool,
+}
+
+#[derive(Debug, Clone, Serialize)]
 pub struct ContemplationPassage {
     pub slug: String,
     pub reference: String,
     pub translation: String,
+    pub book_slug: String,
+    pub chapter: i64,
     pub verse: Verse,
     pub verses: Vec<Verse>,
+    pub context: Vec<ContextVerse>,
 }
 
 pub fn catalog() -> laravel::Result<Catalog> {
@@ -86,12 +98,43 @@ fn contemplation_passage(catalog: &Catalog, passage: &CatalogPassage) -> laravel
         return Ok(None);
     };
 
+    let surrounding = bible::surrounding_verses(
+        &passage.book,
+        passage.chapter,
+        passage.verse_start,
+        passage.verse_end,
+        3,
+    )?;
+    let context = if surrounding.is_empty() {
+        passage
+            .verses
+            .iter()
+            .map(|verse| ContextVerse {
+                number: verse.number,
+                text: verse.text.clone(),
+                featured: true,
+            })
+            .collect()
+    } else {
+        surrounding
+            .into_iter()
+            .map(|verse| ContextVerse {
+                featured: verse.number >= passage.verse_start && verse.number <= passage.verse_end,
+                number: verse.number,
+                text: verse.text,
+            })
+            .collect()
+    };
+
     Ok(Some(ContemplationPassage {
         slug: passage.slug.clone(),
         reference: passage.reference.clone(),
         translation: catalog.translation.clone(),
+        book_slug: bible::book_slug(&passage.book),
+        chapter: passage.chapter,
         verse,
         verses: passage.verses.clone(),
+        context,
     }))
 }
 
