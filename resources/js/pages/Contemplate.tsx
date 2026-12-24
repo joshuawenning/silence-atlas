@@ -1,9 +1,10 @@
-import { Form, Head, Link } from '@inertiajs/react';
+import { Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 
 import BreathingToggle, { useBreathingPreference } from '../components/BreathingToggle';
 import LocalClock from '../components/LocalClock';
 import PresenceCount from '../components/PresenceCount';
+import SaveVerseButton from '../components/SaveVerseButton';
 import QuietLayout from '../layouts/QuietLayout';
 
 type Verse = {
@@ -98,31 +99,7 @@ export default function Contemplate({
                             >
                                 {expanded ? 'Hide context' : 'Reveal context'}
                             </button>
-                            <Form action="/atlas" method={saved ? 'delete' : 'post'}>
-                                {({ processing }) => (
-                                    <>
-                                        <input type="hidden" name="slug" value={passage.slug} />
-                                        <button
-                                            type="submit"
-                                            disabled={processing}
-                                            aria-pressed={saved}
-                                            aria-label={saved ? 'Unsave verse' : 'Save verse'}
-                                            className="text-mist transition-colors hover:text-ivory"
-                                        >
-                                            <svg
-                                                viewBox="0 0 24 24"
-                                                className="h-5 w-5"
-                                                fill={saved ? 'currentColor' : 'none'}
-                                                stroke="currentColor"
-                                                strokeWidth="1.5"
-                                                aria-hidden="true"
-                                            >
-                                                <path d="M7 4.75h10a.75.75 0 0 1 .75.75v14.1l-5.75-3.2-5.75 3.2V5.5A.75.75 0 0 1 7 4.75Z" />
-                                            </svg>
-                                        </button>
-                                    </>
-                                )}
-                            </Form>
+                            <SaveVerseButton saved={saved} fields={{ slug: passage.slug }} />
                         </div>
                         <Link
                             href="/bible"

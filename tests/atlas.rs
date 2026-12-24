@@ -49,3 +49,77 @@ async fn a_guest_can_save_and_unsave_the_verse_of_the_day(app: Application) {
         .assert_inertia()
         .equals("saved", false);
 }
+
+#[laravel::test]
+async fn a_guest_can_save_and_unsave_a_verse_from_the_bible(app: Application) {
+    let saved = app
+        .post("/atlas")
+        .form([("book_slug", "john"), ("chapter", "14"), ("verse", "27")])
+        .await;
+    saved.assert_redirect_to("/bible/john/14");
+
+    app.get("/bible/john/14")
+        .with_cookies_from(&saved)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Bible/Chapter")
+        .equals("saved", vec![27_i64]);
+
+    app.get("/atlas")
+        .with_cookies_from(&saved)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .component("Atlas")
+        .has_count("moments", 1)
+        .equals("moments.0.reference", "John 14:27");
+
+    let removed = app
+        .delete("/atlas")
+        .with_cookies_from(&saved)
+        .form([("book_slug", "john"), ("chapter", "14"), ("verse", "27")])
+        .await;
+    removed.assert_redirect_to("/bible/john/14");
+
+    app.get("/bible/john/14")
+        .with_cookies_from(&removed)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("saved", Vec::<i64>::new());
+}
+
+#[laravel::test]
+async fn saving_the_daily_verse_from_the_bible_keeps_the_same_moment(app: Application) {
+    app.travel_to(Date::constant(2026, 1, 1).at(12, 0, 0, 0).in_tz("UTC").unwrap());
+
+    let saved = app
+        .post("/atlas")
+        .form([("book_slug", "psalm"), ("chapter", "46"), ("verse", "10")])
+        .await;
+    saved.assert_redirect_to("/bible/psalm/46");
+
+    app.get("/")
+        .with_cookies_from(&saved)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .equals("saved", true);
+
+    app.get("/atlas")
+        .with_cookies_from(&saved)
+        .await
+        .assert_ok()
+        .assert_inertia()
+        .has_count("moments", 1)
+        .equals("moments.0.reference", "Psalm 46:10");
+}
+
+#[laravel::test]
+async fn saving_an_unknown_bible_verse_is_not_found(app: Application) {
+    app.post("/atlas")
+        .form([("book_slug", "john"), ("chapter", "14"), ("verse", "999")])
+        .await
+        .assert_not_found();
+}

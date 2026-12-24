@@ -3,6 +3,7 @@ use laravel::model::create;
 use laravel::prelude::*;
 use serde::Serialize;
 
+use crate::bible;
 use crate::models::{AtlasMoment, Passage};
 use crate::visitor;
 
@@ -17,8 +18,14 @@ struct SavedMoment {
 #[laravel::input]
 #[validate(anyone)]
 pub struct SaveMoment {
-    #[validate(required, exists(Passage::slug))]
-    slug: String,
+    #[validate(required_without_all(book_slug, chapter, verse), exists(Passage::slug))]
+    slug: Option<String>,
+    #[validate(required_without(slug))]
+    book_slug: Option<String>,
+    #[validate(required_without(slug), min_value(1))]
+    chapter: Option<i64>,
+    #[validate(required_without(slug), min_value(1))]
+    verse: Option<i64>,
 }
 
 pub async fn show(session: Session) -> laravel::Result<Page> {
@@ -45,32 +52,28 @@ pub async fn show(session: Session) -> laravel::Result<Page> {
 
 pub async fn store(session: Session, Valid(input): Valid<SaveMoment>) -> laravel::Result<Redirect> {
     let visitor_key = visitor::id(&session);
-    let passage = Passage::query()
-        .filter(Passage::slug.eq(&input.slug))
-        .first_or_fail()
-        .await?;
+    let (passage, verse_number) = resolve_passage(&input).await?;
 
     AtlasMoment::first_or_create(
         AtlasMoment::visitor_key.eq(&visitor_key) & AtlasMoment::passage_id.eq(passage.id),
         create!(AtlasMoment {
             visitor_key,
             passage_id: passage.id,
-            verse_number: passage.verse_start,
+            verse_number,
             saved_at: laravel::now(),
             ..
         }),
     )
     .await?;
 
-    Ok(Redirect::to("/").with("status", "Verse saved."))
+    Ok(redirect_after_save(&input).with("status", "Verse saved."))
 }
 
 pub async fn destroy(session: Session, Valid(input): Valid<SaveMoment>) -> laravel::Result<Redirect> {
     let visitor_key = visitor::id(&session);
-    let passage = Passage::query()
-        .filter(Passage::slug.eq(&input.slug))
-        .first_or_fail()
-        .await?;
+    let Some(passage) = find_passage(&input).await? else {
+        return Ok(redirect_after_save(&input).with("status", "Verse removed."));
+    };
 
     if let Some(moment) = AtlasMoment::query()
         .filter(AtlasMoment::visitor_key.eq(&visitor_key) & AtlasMoment::passage_id.eq(passage.id))
@@ -80,5 +83,87 @@ pub async fn destroy(session: Session, Valid(input): Valid<SaveMoment>) -> larav
         moment.delete().await?;
     }
 
-    Ok(Redirect::to("/").with("status", "Verse removed."))
+    Ok(redirect_after_save(&input).with("status", "Verse removed."))
+}
+
+async fn resolve_passage(input: &SaveMoment) -> laravel::Result<(Passage, i64)> {
+    if let Some(slug) = input.slug.as_deref() {
+        let passage = Passage::query().filter(Passage::slug.eq(slug)).first_or_fail().await?;
+        let verse_number = passage.verse_start;
+        return Ok((passage, verse_number));
+    }
+
+    let book_slug = input.book_slug.as_deref().or_abort(422)?;
+    let chapter = input.chapter.or_abort(422)?;
+    let verse_number = input.verse.or_abort(422)?;
+    let (book, verse) = bible::verse(book_slug, chapter, verse_number)?.or_abort(404)?;
+
+    if let Some(passage) = Passage::query()
+        .filter(
+            Passage::book.eq(&book.name)
+                & Passage::chapter.eq(chapter)
+                & Passage::verse_start.eq(verse_number)
+                & Passage::verse_end.eq(verse_number),
+        )
+        .first()
+        .await?
+    {
+        return Ok((passage, verse_number));
+    }
+
+    let slug = format!("{}-{}-{}", book.slug, chapter, verse_number);
+    let translation = bible::bible()?.translation.clone();
+    let passage = Passage::first_or_create(
+        Passage::slug.eq(&slug),
+        create!(Passage {
+            reference: format!("{} {}:{}", book.name, chapter, verse_number),
+            book: book.name.clone(),
+            chapter,
+            verse_start: verse_number,
+            verse_end: verse_number,
+            translation,
+            verse_text: verse.text.clone(),
+            passage_text: verse.text.clone(),
+            ..
+        }),
+    )
+    .await?;
+
+    Ok((passage, verse_number))
+}
+
+async fn find_passage(input: &SaveMoment) -> laravel::Result<Option<Passage>> {
+    if let Some(slug) = input.slug.as_deref() {
+        return Passage::query().filter(Passage::slug.eq(slug)).first().await;
+    }
+
+    let book_slug = input.book_slug.as_deref().or_abort(422)?;
+    let chapter = input.chapter.or_abort(422)?;
+    let verse_number = input.verse.or_abort(422)?;
+    let (book, _) = bible::verse(book_slug, chapter, verse_number)?.or_abort(404)?;
+
+    if let Some(passage) = Passage::query()
+        .filter(
+            Passage::book.eq(&book.name)
+                & Passage::chapter.eq(chapter)
+                & Passage::verse_start.eq(verse_number)
+                & Passage::verse_end.eq(verse_number),
+        )
+        .first()
+        .await?
+    {
+        return Ok(Some(passage));
+    }
+
+    let slug = format!("{}-{}-{}", book.slug, chapter, verse_number);
+    Passage::query().filter(Passage::slug.eq(&slug)).first().await
+}
+
+fn redirect_after_save(input: &SaveMoment) -> Redirect {
+    match (input.book_slug.as_deref(), input.chapter, input.verse) {
+        (Some(book_slug), Some(chapter), Some(_)) if input.slug.is_none() => {
+            Redirect::to(format!("/bible/{book_slug}/{chapter}"))
+        }
+        _ => Redirect::to("/"),
+    }
 }

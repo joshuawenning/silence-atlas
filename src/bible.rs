@@ -75,6 +75,22 @@ pub fn chapter(slug: &str, number: i64) -> laravel::Result<Option<(&'static Book
         .map(|chapter| (book, chapter)))
 }
 
+pub fn verse(
+    slug: &str,
+    chapter_number: i64,
+    verse_number: i64,
+) -> laravel::Result<Option<(&'static Book, &'static Verse)>> {
+    let Some((book, chapter)) = chapter(slug, chapter_number)? else {
+        return Ok(None);
+    };
+
+    Ok(chapter
+        .verses
+        .iter()
+        .find(|verse| verse.number == verse_number)
+        .map(|verse| (book, verse)))
+}
+
 pub fn surrounding_verses(
     book_name: &str,
     chapter_number: i64,

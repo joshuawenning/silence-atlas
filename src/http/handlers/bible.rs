@@ -2,6 +2,8 @@ use laravel::inertia::{self, Page, props};
 use laravel::prelude::*;
 
 use crate::bible;
+use crate::models::AtlasMoment;
+use crate::visitor;
 
 pub async fn index() -> laravel::Result<Page> {
     let books = bible::books()?;
@@ -26,11 +28,12 @@ pub async fn show_book(Params(slug): Params<String>) -> laravel::Result<Page> {
     ))
 }
 
-pub async fn show_chapter(Params((slug, chapter)): Params<(String, i64)>) -> laravel::Result<Page> {
+pub async fn show_chapter(session: Session, Params((slug, chapter)): Params<(String, i64)>) -> laravel::Result<Page> {
     let (book, chapter) = bible::chapter(&slug, chapter)?.or_abort(404)?;
     let translation = bible::bible()?.translation.clone();
     let previous = (chapter.number > 1).then_some(chapter.number - 1);
     let next = (chapter.number < book.chapters.len() as i64).then_some(chapter.number + 1);
+    let saved = saved_verses(&session, &book.name, chapter.number).await?;
 
     Ok(inertia::render(
         "Bible/Chapter",
@@ -42,6 +45,21 @@ pub async fn show_chapter(Params((slug, chapter)): Params<(String, i64)>) -> lar
             verses => chapter.verses.clone(),
             previous,
             next,
+            saved,
         },
     ))
+}
+
+async fn saved_verses(session: &Session, book: &str, chapter: i64) -> laravel::Result<Vec<i64>> {
+    let moments = AtlasMoment::query()
+        .filter(AtlasMoment::visitor_key.eq(visitor::id(session)))
+        .with(AtlasMoment::passage)
+        .get()
+        .await?;
+
+    Ok(moments
+        .into_iter()
+        .filter(|moment| moment.passage.book == book && moment.passage.chapter == chapter)
+        .map(|moment| moment.verse_number.unwrap_or(moment.passage.verse_start))
+        .collect())
 }

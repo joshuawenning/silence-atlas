@@ -12,7 +12,7 @@ This repository is a Laravel Rust application (currently beta) with Inertia, Rea
 - Berean Standard Bible text stored in `database/data/bsb.json` and seeded into the `passages` table
 - A breathing animation, on by default, that stays still when `prefers-reduced-motion` is set
 - Anonymous real-time presence on a Reverb presence channel
-- Saving a verse to the personal atlas, where saved readings are listed
+- Saving a verse from the daily reading or the Bible reader to the personal atlas
 
 Accounts are not required. Presence uses a random visitor id stored in the session.
 
@@ -110,7 +110,7 @@ Tests use SQLite and do not need a separate database server.
 | `database/seeders/` | Passage seeder |
 | `resources/js/pages/Contemplate.tsx` | Single-verse view, expand, breath, presence |
 | `resources/js/pages/Atlas.tsx` | Constellation placeholder |
-| `resources/js/components/` | Breathing toggle and presence count |
+| `resources/js/components/` | Breathing toggle, presence count, and save control |
 
 ## Routes
 
@@ -118,8 +118,8 @@ Tests use SQLite and do not need a separate database server.
 | --- | --- | --- |
 | `GET` | `/` | Contemplate the verse of the day |
 | `GET` | `/atlas` | Saved verses |
-| `POST` | `/atlas` | Save the current verse |
-| `DELETE` | `/atlas` | Unsave the current verse |
+| `POST` | `/atlas` | Save a verse from the daily reading or the Bible |
+| `DELETE` | `/atlas` | Unsave a saved verse |
 | `GET` | `/settings` | Choose a theme for the verse of the day |
 | `GET` | `/bible` | Browse the whole Bible |
 | `GET` | `/bible/{book}` | List a book's chapters |
