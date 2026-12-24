@@ -6,6 +6,7 @@ pub fn routes(route: &mut Router) {
     route.get("/", contemplation::show);
     route.get("/atlas", atlas::show);
     route.post("/atlas", atlas::store);
+    route.delete("/atlas", atlas::destroy);
     route.get("/settings", settings::show);
     route.post("/settings", settings::update);
     route.get("/bible", bible::index);

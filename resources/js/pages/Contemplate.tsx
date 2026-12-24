@@ -26,7 +26,15 @@ type Passage = {
     context: ContextVerse[];
 };
 
-export default function Contemplate({ passage, theme }: { passage: Passage | null; theme: string }) {
+export default function Contemplate({
+    passage,
+    theme,
+    saved,
+}: {
+    passage: Passage | null;
+    theme: string;
+    saved: boolean;
+}) {
     const [expanded, setExpanded] = useState(false);
     const breathing = useBreathingPreference();
 
@@ -93,16 +101,27 @@ export default function Contemplate({ passage, theme }: { passage: Passage | nul
                             >
                                 {expanded ? 'Hide context' : 'Reveal context'}
                             </button>
-                            <Form action="/atlas" method="post">
+                            <Form action="/atlas" method={saved ? 'delete' : 'post'}>
                                 {({ processing }) => (
                                     <>
                                         <input type="hidden" name="slug" value={passage.slug} />
                                         <button
                                             type="submit"
                                             disabled={processing}
-                                            className="text-xs tracking-[0.22em] text-mist uppercase transition-colors hover:text-ivory"
+                                            aria-pressed={saved}
+                                            aria-label={saved ? 'Unsave verse' : 'Save verse'}
+                                            className="text-mist transition-colors hover:text-ivory"
                                         >
-                                            Save verse
+                                            <svg
+                                                viewBox="0 0 24 24"
+                                                className="h-5 w-5"
+                                                fill={saved ? 'currentColor' : 'none'}
+                                                stroke="currentColor"
+                                                strokeWidth="1.5"
+                                                aria-hidden="true"
+                                            >
+                                                <path d="M7 4.75h10a.75.75 0 0 1 .75.75v14.1l-5.75-3.2-5.75 3.2V5.5A.75.75 0 0 1 7 4.75Z" />
+                                            </svg>
                                         </button>
                                     </>
                                 )}

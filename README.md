@@ -119,6 +119,7 @@ Tests use SQLite and do not need a separate database server.
 | `GET` | `/` | Contemplate the verse of the day |
 | `GET` | `/atlas` | Saved verses |
 | `POST` | `/atlas` | Save the current verse |
+| `DELETE` | `/atlas` | Unsave the current verse |
 | `GET` | `/settings` | Choose a theme for the verse of the day |
 | `GET` | `/bible` | Browse the whole Bible |
 | `GET` | `/bible/{book}` | List a book's chapters |

@@ -62,5 +62,23 @@ pub async fn store(session: Session, Valid(input): Valid<SaveMoment>) -> laravel
     )
     .await?;
 
-    Ok(Redirect::to("/atlas").with("status", "Verse saved."))
+    Ok(Redirect::to("/").with("status", "Verse saved."))
+}
+
+pub async fn destroy(session: Session, Valid(input): Valid<SaveMoment>) -> laravel::Result<Redirect> {
+    let visitor_key = visitor::id(&session);
+    let passage = Passage::query()
+        .filter(Passage::slug.eq(&input.slug))
+        .first_or_fail()
+        .await?;
+
+    if let Some(moment) = AtlasMoment::query()
+        .filter(AtlasMoment::visitor_key.eq(&visitor_key) & AtlasMoment::passage_id.eq(passage.id))
+        .first()
+        .await?
+    {
+        moment.delete().await?;
+    }
+
+    Ok(Redirect::to("/").with("status", "Verse removed."))
 }
