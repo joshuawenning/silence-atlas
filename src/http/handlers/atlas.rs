@@ -78,7 +78,7 @@ pub async fn store(session: Session, Valid(input): Valid<SaveMoment>) -> laravel
     )
     .await?;
 
-    Ok(redirect_after_save(&input).with("status", "Verse saved."))
+    Ok(Redirect::back().with("status", "Verse saved."))
 }
 
 pub async fn destroy(session: Session, Valid(input): Valid<SaveMoment>) -> laravel::Result<Redirect> {
@@ -93,6 +93,7 @@ pub async fn destroy(session: Session, Valid(input): Valid<SaveMoment>) -> larav
         .await?
     {
         moment.delete().await?;
+        inertia::flash("removed", passage.slug.clone())?;
     }
 
     Ok(Redirect::back().with("status", "Verse removed."))
@@ -169,13 +170,4 @@ async fn find_passage(input: &SaveMoment) -> laravel::Result<Option<Passage>> {
 
     let slug = format!("{}-{}-{}", book.slug, chapter, verse_number);
     Passage::query().filter(Passage::slug.eq(&slug)).first().await
-}
-
-fn redirect_after_save(input: &SaveMoment) -> Redirect {
-    match (input.book_slug.as_deref(), input.chapter, input.verse) {
-        (Some(book_slug), Some(chapter), Some(_)) if input.slug.is_none() => {
-            Redirect::to(format!("/bible/{book_slug}/{chapter}"))
-        }
-        _ => Redirect::to("/"),
-    }
 }

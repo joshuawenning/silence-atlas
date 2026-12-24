@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Form, Head, Link, usePage } from '@inertiajs/react';
 
 import SaveVerseButton from '../components/SaveVerseButton';
 import QuietLayout from '../layouts/QuietLayout';
@@ -13,6 +13,9 @@ type Moment = {
 };
 
 export default function Atlas({ moments }: { moments: Moment[] }) {
+    const removed = usePage().flash.removed;
+    const removedSlug = typeof removed === 'string' ? removed : null;
+
     return (
         <QuietLayout>
             <Head title="Atlas" />
@@ -31,6 +34,26 @@ export default function Atlas({ moments }: { moments: Moment[] }) {
                     <span className="absolute top-28 left-[32%] h-1 w-1 rounded-full bg-ivory/25" />
                     <span className="absolute top-24 left-[64%] h-1 w-1 rounded-full bg-ivory/35" />
                 </div>
+
+                {removedSlug ? (
+                    <div className="mt-8 flex items-center gap-6 text-xs tracking-[0.22em] text-mist uppercase">
+                        <p>Verse removed</p>
+                        <Form action="/atlas" method="post">
+                            {({ processing }) => (
+                                <>
+                                    <input type="hidden" name="slug" value={removedSlug} />
+                                    <button
+                                        type="submit"
+                                        disabled={processing}
+                                        className="text-ivory transition-colors hover:text-ivory/80"
+                                    >
+                                        Undo
+                                    </button>
+                                </>
+                            )}
+                        </Form>
+                    </div>
+                ) : null}
 
                 {moments.length === 0 ? (
                     <p className="mt-8 text-xs tracking-[0.22em] text-mist uppercase">No moments saved yet</p>
