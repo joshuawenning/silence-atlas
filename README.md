@@ -6,7 +6,8 @@ This repository is a Laravel Rust application (currently beta) with Inertia, Rea
 
 ## What is here
 
-- A verse-of-the-day contemplation view that can expand to the full passage
+- A verse-of-the-day contemplation view that can reveal surrounding context
+- A reader for the whole Berean Standard Bible
 - A theme setting that guides which readings appear
 - Berean Standard Bible text stored in `database/data/bsb.json` and seeded into the `passages` table
 - A breathing animation, on by default, that stays still when `prefers-reduced-motion` is set
@@ -103,7 +104,8 @@ Tests use SQLite and do not need a separate database server.
 | `src/passages.rs` | Loads the BSB catalog from the data file |
 | `src/models/passage.rs` | Seeded Scripture passages |
 | `src/models/atlas_moment.rs` | Saved verses or moments for the future constellation |
-| `database/data/bsb.json` | Public-domain BSB source text |
+| `database/data/bsb.json` | Daily BSB readings |
+| `database/data/bsb-bible.json` | Full public-domain BSB text |
 | `database/migrations/` | Users, sessions, cache, jobs, passages, atlas moments |
 | `database/seeders/` | Passage seeder |
 | `resources/js/pages/Contemplate.tsx` | Single-verse view, expand, breath, presence |
@@ -118,6 +120,9 @@ Tests use SQLite and do not need a separate database server.
 | `GET` | `/atlas` | Saved verses |
 | `POST` | `/atlas` | Save the current verse |
 | `GET` | `/settings` | Choose a theme for the verse of the day |
+| `GET` | `/bible` | Browse the whole Bible |
+| `GET` | `/bible/{book}` | List a book's chapters |
+| `GET` | `/bible/{book}/{chapter}` | Read a chapter |
 | `POST` | `/settings` | Save the selected theme |
 | `POST` | `/broadcasting/auth` | Authorize Echo subscriptions, including guest presence |
 | `GET` | `/up` | Health check |

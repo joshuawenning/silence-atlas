@@ -1,4 +1,4 @@
-import { Form, Head } from '@inertiajs/react';
+import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 
 import BreathingToggle, { useBreathingPreference } from '../components/BreathingToggle';
@@ -10,12 +10,19 @@ type Verse = {
     text: string;
 };
 
+type ContextVerse = Verse & {
+    featured: boolean;
+};
+
 type Passage = {
     slug: string;
     reference: string;
     translation: string;
+    book_slug: string;
+    chapter: number;
     verse: Verse;
     verses: Verse[];
+    context: ContextVerse[];
 };
 
 export default function Contemplate({ passage, theme }: { passage: Passage | null; theme: string }) {
@@ -59,12 +66,19 @@ export default function Contemplate({ passage, theme }: { passage: Passage | nul
                             }`}
                         >
                             {expanded
-                                ? passage.verses.map((verse) => (
-                                      <p key={verse.number} className="mb-6 last:mb-0">
+                                ? passage.context.map((verse) => (
+                                      <p
+                                          key={verse.number}
+                                          className={`mb-6 last:mb-0 ${verse.featured ? 'text-ivory' : 'text-mist'}`}
+                                      >
                                           <span className="mr-3 align-super font-sans text-xs tracking-widest text-mist">
                                               {verse.number}
                                           </span>
-                                          {verse.text}
+                                          {verse.featured ? (
+                                              <span className="rounded-sm bg-ivory/10 px-1">{verse.text}</span>
+                                          ) : (
+                                              verse.text
+                                          )}
                                       </p>
                                   ))
                                 : passage.verse.text}
@@ -76,7 +90,7 @@ export default function Contemplate({ passage, theme }: { passage: Passage | nul
                                 onClick={() => setExpanded((current) => !current)}
                                 className="text-xs tracking-[0.22em] text-mist uppercase transition-colors hover:text-ivory"
                             >
-                                {expanded ? 'Return to the verse' : 'Read the passage'}
+                                {expanded ? 'Hide context' : 'Reveal context'}
                             </button>
                             <Form action="/atlas" method="post">
                                 {({ processing }) => (
@@ -93,6 +107,12 @@ export default function Contemplate({ passage, theme }: { passage: Passage | nul
                                 )}
                             </Form>
                         </div>
+                        <Link
+                            href="/bible"
+                            className="text-xs tracking-[0.22em] text-mist uppercase transition-colors hover:text-ivory"
+                        >
+                            Read the whole Bible
+                        </Link>
                     </article>
                 ) : (
                     <p className="font-serif text-2xl text-mist">The reading is not yet ready.</p>
