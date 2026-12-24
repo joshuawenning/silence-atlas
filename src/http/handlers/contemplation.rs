@@ -1,15 +1,9 @@
 use laravel::inertia::{self, Page, props};
-use laravel::prelude::*;
 
 use crate::passages;
 
-#[laravel::query]
-pub struct ContemplationQuery {
-    passage: Option<String>,
-}
-
-pub async fn show(Query(query): Query<ContemplationQuery>) -> laravel::Result<Page> {
-    let passage = passages::contemplation(query.passage.as_deref())?;
+pub async fn show() -> laravel::Result<Page> {
+    let passage = passages::verse_of_the_day()?;
 
     Ok(inertia::render("Contemplate", props! { passage }))
 }

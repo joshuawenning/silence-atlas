@@ -6,7 +6,7 @@ This repository is a Laravel Rust application (currently beta) with Inertia, Rea
 
 ## What is here
 
-- A single-verse contemplation view that can expand to the full passage
+- A verse-of-the-day contemplation view that can expand to the full passage
 - King James Version text stored in `database/data/kjv.json` and seeded into the `passages` table
 - An optional breathing animation, off by default, that stays still when `prefers-reduced-motion` is set
 - Anonymous real-time presence on a Reverb presence channel
@@ -113,7 +113,7 @@ Tests use SQLite and do not need a separate database server.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `GET` | `/` | Contemplate one verse. Optional `?passage=` slug |
+| `GET` | `/` | Contemplate the verse of the day |
 | `GET` | `/atlas` | Personal atlas placeholder |
 | `POST` | `/broadcasting/auth` | Authorize Echo subscriptions, including guest presence |
 | `GET` | `/up` | Health check |
