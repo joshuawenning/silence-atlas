@@ -1,4 +1,5 @@
-import { Form } from '@inertiajs/react';
+import { Form, usePage } from '@inertiajs/react';
+import { useEffect, useState } from 'react';
 
 export default function SaveVerseButton({
     saved,
@@ -7,6 +8,15 @@ export default function SaveVerseButton({
     saved: boolean;
     fields: Record<string, string | number>;
 }) {
+    const status = usePage().props.status;
+    const [kept, setKept] = useState(false);
+
+    useEffect(() => {
+        if (saved && status === 'Verse saved.') {
+            setKept(true);
+        }
+    }, [saved, status]);
+
     return (
         <Form action="/atlas" method={saved ? 'delete' : 'post'} options={{ preserveScroll: true }}>
             {({ processing }) => (
@@ -20,7 +30,7 @@ export default function SaveVerseButton({
                         aria-pressed={saved}
                         aria-label={saved ? 'Unsave verse' : 'Save verse'}
                         onMouseDown={(event) => event.preventDefault()}
-                        className="text-mist transition-colors hover:text-ivory"
+                        className={`text-mist transition-colors hover:text-ivory ${kept ? 'bookmark-keep' : ''}`}
                     >
                         <svg
                             viewBox="0 0 24 24"

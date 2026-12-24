@@ -85,11 +85,49 @@ body {
     animation: reveal 700ms ease-out;
 }
 
+@keyframes bookmark-keep {
+    0% {
+        transform: scale(1);
+    }
+    40% {
+        transform: scale(1.16);
+    }
+    100% {
+        transform: scale(1);
+    }
+}
+
+.bookmark-keep {
+    animation: bookmark-keep 420ms ease-out;
+    color: var(--color-ivory);
+}
+
+@keyframes saved-notice {
+    from {
+        opacity: 0;
+        transform: translate(-50%, 0.4rem);
+    }
+    to {
+        opacity: 1;
+        transform: translate(-50%, 0);
+    }
+}
+
+.saved-notice {
+    animation: saved-notice 420ms ease-out;
+}
+
 @media (prefers-reduced-motion: reduce) {
     .breath-orb,
-    .passage-reveal {
+    .passage-reveal,
+    .bookmark-keep,
+    .saved-notice {
         animation: none;
         transform: none;
+    }
+
+    .saved-notice {
+        transform: translate(-50%, 0);
     }
 
     .breath-orb {
