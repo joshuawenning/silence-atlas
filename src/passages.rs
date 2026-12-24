@@ -1,7 +1,7 @@
 use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
 
-const CATALOG_JSON: &str = include_str!("../database/data/kjv.json");
+const CATALOG_JSON: &str = include_str!("../database/data/bsb.json");
 
 pub const THEMES: [&str; 5] = ["all", "stillness", "rest", "peace", "waiting"];
 

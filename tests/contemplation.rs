@@ -12,10 +12,10 @@ async fn the_contemplation_page_renders_the_verse_of_the_day(app: Application) {
         .component("Contemplate")
         .has("passage")
         .equals("passage.reference", "Psalm 46:10")
-        .equals("passage.translation", "KJV")
+        .equals("passage.translation", "BSB")
         .equals(
             "passage.verse.text",
-            "Be still, and know that I am God: I will be exalted among the heathen, I will be exalted in the earth.",
+            "“Be still and know that I am God; I will be exalted among the nations, I will be exalted over the earth.”",
         )
         .equals("theme", "all");
 }

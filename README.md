@@ -8,7 +8,7 @@ This repository is a Laravel Rust application (currently beta) with Inertia, Rea
 
 - A verse-of-the-day contemplation view that can expand to the full passage
 - A theme setting that guides which readings appear
-- King James Version text stored in `database/data/kjv.json` and seeded into the `passages` table
+- Berean Standard Bible text stored in `database/data/bsb.json` and seeded into the `passages` table
 - A breathing animation, on by default, that stays still when `prefers-reduced-motion` is set
 - Anonymous real-time presence on a Reverb presence channel
 - Saving a verse to the personal atlas, where saved readings are listed
@@ -100,10 +100,10 @@ Tests use SQLite and do not need a separate database server.
 | `src/routes/web.rs` | `/` contemplation and `/atlas` placeholder |
 | `src/routes/channels.rs` | Guest authorization for `presence-contemplation` |
 | `src/http/handlers/` | Inertia handlers |
-| `src/passages.rs` | Loads the KJV catalog from the data file |
+| `src/passages.rs` | Loads the BSB catalog from the data file |
 | `src/models/passage.rs` | Seeded Scripture passages |
 | `src/models/atlas_moment.rs` | Saved verses or moments for the future constellation |
-| `database/data/kjv.json` | Public-domain KJV source text |
+| `database/data/bsb.json` | Public-domain BSB source text |
 | `database/migrations/` | Users, sessions, cache, jobs, passages, atlas moments |
 | `database/seeders/` | Passage seeder |
 | `resources/js/pages/Contemplate.tsx` | Single-verse view, expand, breath, presence |
@@ -131,7 +131,7 @@ Tests use SQLite and do not need a separate database server.
 
 ## Scripture
 
-The included readings are from the King James Version, which is in the public domain. The text lives in `database/data/kjv.json`, not in React components.
+The included readings are from the Berean Standard Bible, which is in the public domain. The text lives in `database/data/bsb.json`, not in React components.
 
 ## License
 
