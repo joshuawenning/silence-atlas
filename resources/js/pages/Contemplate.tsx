@@ -68,7 +68,7 @@ export default function Contemplate({
                         </p>
 
                         <blockquote
-                            className={`font-serif text-3xl leading-relaxed text-ivory sm:text-4xl sm:leading-relaxed ${
+                            className={`text-pretty font-serif text-3xl leading-relaxed text-ivory sm:text-4xl sm:leading-relaxed ${
                                 expanded ? 'passage-reveal' : ''
                             }`}
                         >
