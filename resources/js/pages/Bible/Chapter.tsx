@@ -2,7 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
 import SaveVerseButton from '../../components/SaveVerseButton';
-import { selectedVerseNumbers } from '../../components/verseSelection';
+import { selectedTextWithin, selectedVerseNumbers } from '../../components/verseSelection';
 import QuietLayout from '../../layouts/QuietLayout';
 
 type Verse = {
@@ -31,6 +31,7 @@ export default function BibleChapter({
 }) {
     const [target, setTarget] = useState('');
     const [highlighted, setHighlighted] = useState<number[]>([]);
+    const [highlights, setHighlights] = useState<Record<number, string>>({});
 
     useEffect(() => {
         const syncTarget = () => {
@@ -48,7 +49,20 @@ export default function BibleChapter({
     }, [slug, chapter, verses]);
 
     useEffect(() => {
-        const syncHighlight = () => setHighlighted(selectedVerseNumbers());
+        const syncHighlight = () => {
+            const numbers = selectedVerseNumbers();
+            const next: Record<number, string> = {};
+
+            for (const number of numbers) {
+                const text = selectedTextWithin(number);
+                if (text) {
+                    next[number] = text;
+                }
+            }
+
+            setHighlighted(numbers);
+            setHighlights(next);
+        };
 
         document.addEventListener('selectionchange', syncHighlight);
 
@@ -89,11 +103,13 @@ export default function BibleChapter({
                                     <span className="mr-3 align-super font-sans text-xs tracking-widest text-mist">
                                         {verse.number}
                                     </span>
-                                    {focused ? (
-                                        <span className="rounded-sm bg-ivory/10 px-1">{verse.text}</span>
-                                    ) : (
-                                        verse.text
-                                    )}
+                                    <span data-verse-text>
+                                        {focused ? (
+                                            <span className="rounded-sm bg-ivory/10 px-1">{verse.text}</span>
+                                        ) : (
+                                            verse.text
+                                        )}
+                                    </span>
                                 </p>
                                 <div className="flex h-5 w-5 shrink-0 items-start justify-center">
                                     {showBookmark ? (
@@ -103,6 +119,9 @@ export default function BibleChapter({
                                                 book_slug: slug,
                                                 chapter,
                                                 verse: verse.number,
+                                                ...(highlights[verse.number]
+                                                    ? { highlight: highlights[verse.number] }
+                                                    : {}),
                                             }}
                                         />
                                     ) : null}

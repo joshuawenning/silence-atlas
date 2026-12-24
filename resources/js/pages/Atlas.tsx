@@ -8,13 +8,16 @@ type Moment = {
     slug: string;
     reference: string;
     verse_text: string;
+    highlight: string | null;
     saved_at: string;
     href: string;
 };
 
 export default function Atlas({ moments }: { moments: Moment[] }) {
     const removed = usePage().flash.removed;
+    const removedHighlight = usePage().flash.removed_highlight;
     const removedSlug = typeof removed === 'string' ? removed : null;
+    const undoHighlight = typeof removedHighlight === 'string' ? removedHighlight : null;
 
     return (
         <QuietLayout>
@@ -42,6 +45,9 @@ export default function Atlas({ moments }: { moments: Moment[] }) {
                             {({ processing }) => (
                                 <>
                                     <input type="hidden" name="slug" value={removedSlug} />
+                                    {undoHighlight ? (
+                                        <input type="hidden" name="highlight" value={undoHighlight} />
+                                    ) : null}
                                     <button
                                         type="submit"
                                         disabled={processing}
@@ -69,7 +75,7 @@ export default function Atlas({ moments }: { moments: Moment[] }) {
                                     href={moment.href}
                                     className="mt-3 block font-serif text-2xl leading-relaxed text-ivory transition-colors hover:text-ivory/80"
                                 >
-                                    {moment.verse_text}
+                                    <VerseText text={moment.verse_text} highlight={moment.highlight} />
                                 </Link>
                             </li>
                         ))}
@@ -84,5 +90,24 @@ export default function Atlas({ moments }: { moments: Moment[] }) {
                 </Link>
             </section>
         </QuietLayout>
+    );
+}
+
+function VerseText({ text, highlight }: { text: string; highlight: string | null }) {
+    if (!highlight) {
+        return text;
+    }
+
+    const start = text.indexOf(highlight);
+    if (start === -1) {
+        return text;
+    }
+
+    return (
+        <>
+            {text.slice(0, start)}
+            <span className="rounded-sm bg-ivory/10 px-1">{highlight}</span>
+            {text.slice(start + highlight.length)}
+        </>
     );
 }

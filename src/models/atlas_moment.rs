@@ -10,6 +10,7 @@ pub struct AtlasMoment {
     pub user_id: Option<u64>,
     pub passage_id: u64,
     pub verse_number: Option<i64>,
+    pub highlight: Option<String>,
     pub note: Option<String>,
     pub constellation_x: Option<f64>,
     pub constellation_y: Option<f64>,

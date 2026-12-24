@@ -58,7 +58,12 @@ async fn a_guest_can_save_and_unsave_a_verse_from_the_bible(app: Application) {
     let saved = app
         .post("/atlas")
         .from("/bible/john/14")
-        .form([("book_slug", "john"), ("chapter", "14"), ("verse", "27")])
+        .form([
+            ("book_slug", "john"),
+            ("chapter", "14"),
+            ("verse", "27"),
+            ("highlight", "My peace I give to you"),
+        ])
         .await;
     saved.assert_redirect_back();
 
@@ -78,6 +83,7 @@ async fn a_guest_can_save_and_unsave_a_verse_from_the_bible(app: Application) {
         .component("Atlas")
         .has_count("moments", 1)
         .equals("moments.0.reference", "John 14:27")
+        .equals("moments.0.highlight", "My peace I give to you")
         .equals("moments.0.href", "/bible/john/14#verse-27");
 
     let removed = app
