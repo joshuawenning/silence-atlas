@@ -1,6 +1,9 @@
+use laravel::time::civil::Date;
 use serde::{Deserialize, Serialize};
 
 const CATALOG_JSON: &str = include_str!("../database/data/kjv.json");
+
+pub const THEMES: [&str; 5] = ["all", "stillness", "rest", "peace", "waiting"];
 
 #[derive(Debug, Clone, Deserialize)]
 pub struct Catalog {
@@ -16,6 +19,8 @@ pub struct CatalogPassage {
     pub chapter: i64,
     pub verse_start: i64,
     pub verse_end: i64,
+    #[serde(default)]
+    pub themes: Vec<String>,
     pub verses: Vec<Verse>,
 }
 
@@ -32,8 +37,6 @@ pub struct ContemplationPassage {
     pub translation: String,
     pub verse: Verse,
     pub verses: Vec<Verse>,
-    pub previous_slug: Option<String>,
-    pub next_slug: Option<String>,
 }
 
 pub fn catalog() -> laravel::Result<Catalog> {
@@ -49,24 +52,39 @@ pub fn featured_verse(passage: &CatalogPassage) -> Option<Verse> {
         .or_else(|| passage.verses.first().cloned())
 }
 
-pub fn contemplation(slug: Option<&str>) -> laravel::Result<Option<ContemplationPassage>> {
+pub fn normalize_theme(theme: Option<&str>) -> &'static str {
+    THEMES
+        .iter()
+        .copied()
+        .find(|known| Some(*known) == theme)
+        .unwrap_or("all")
+}
+
+pub fn verse_of_the_day(theme: &str) -> laravel::Result<Option<ContemplationPassage>> {
+    verse_for_day(laravel::time::today(), theme)
+}
+
+pub fn verse_for_day(day: Date, theme: &str) -> laravel::Result<Option<ContemplationPassage>> {
     let catalog = catalog()?;
-    if catalog.passages.is_empty() {
+    let theme = normalize_theme(Some(theme));
+    let passages: Vec<&CatalogPassage> = catalog
+        .passages
+        .iter()
+        .filter(|passage| theme == "all" || passage.themes.iter().any(|item| item == theme))
+        .collect();
+
+    if passages.is_empty() {
         return Ok(None);
     }
 
-    let index = slug
-        .and_then(|slug| catalog.passages.iter().position(|passage| passage.slug == slug))
-        .unwrap_or(0);
-    let passage = &catalog.passages[index];
+    let index = day_index(day) % passages.len();
+    contemplation_passage(&catalog, passages[index])
+}
+
+fn contemplation_passage(catalog: &Catalog, passage: &CatalogPassage) -> laravel::Result<Option<ContemplationPassage>> {
     let Some(verse) = featured_verse(passage) else {
         return Ok(None);
     };
-
-    let previous_slug = index
-        .checked_sub(1)
-        .map(|previous| catalog.passages[previous].slug.clone());
-    let next_slug = catalog.passages.get(index + 1).map(|next| next.slug.clone());
 
     Ok(Some(ContemplationPassage {
         slug: passage.slug.clone(),
@@ -74,7 +92,23 @@ pub fn contemplation(slug: Option<&str>) -> laravel::Result<Option<Contemplation
         translation: catalog.translation.clone(),
         verse,
         verses: passage.verses.clone(),
-        previous_slug,
-        next_slug,
     }))
+}
+
+fn day_index(day: Date) -> usize {
+    let text = day.to_string();
+    let year = text
+        .get(0..4)
+        .and_then(|value| value.parse::<usize>().ok())
+        .unwrap_or(0);
+    let month = text
+        .get(5..7)
+        .and_then(|value| value.parse::<usize>().ok())
+        .unwrap_or(1);
+    let date = text
+        .get(8..10)
+        .and_then(|value| value.parse::<usize>().ok())
+        .unwrap_or(1);
+
+    year * 372 + month * 31 + date
 }

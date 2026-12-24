@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 const STORAGE_KEY = 'silence-atlas.breathing';
 
 export function useBreathingPreference() {
-    const [enabled, setEnabled] = useState(false);
+    const [enabled, setEnabled] = useState(true);
     const [reducedMotion, setReducedMotion] = useState(false);
 
     useEffect(() => {
@@ -11,7 +11,7 @@ export function useBreathingPreference() {
         const stored = window.localStorage.getItem(STORAGE_KEY);
 
         setReducedMotion(media.matches);
-        setEnabled(stored === 'on' && !media.matches);
+        setEnabled(!media.matches && stored !== 'off');
 
         const onChange = () => {
             setReducedMotion(media.matches);
@@ -54,9 +54,15 @@ export default function BreathingToggle({
             type="button"
             onClick={onToggle}
             disabled={reducedMotion}
-            className="text-xs tracking-[0.22em] text-mist uppercase transition-colors hover:text-ivory disabled:cursor-default disabled:opacity-50"
+            className="flex items-center gap-3 text-xs tracking-[0.22em] text-ivory uppercase transition-colors hover:text-ivory disabled:cursor-default disabled:opacity-50"
             aria-pressed={enabled}
         >
+            <span
+                className={`inline-block h-3 w-3 rounded-full border ${
+                    enabled ? 'border-crimson bg-crimson/80' : 'border-mist bg-transparent'
+                }`}
+                aria-hidden="true"
+            />
             Breath {enabled ? 'on' : 'off'}
         </button>
     );

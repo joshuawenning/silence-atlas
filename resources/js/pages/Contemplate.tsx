@@ -1,4 +1,4 @@
-import { Head, Link } from '@inertiajs/react';
+import { Form, Head } from '@inertiajs/react';
 import { useState } from 'react';
 
 import BreathingToggle, { useBreathingPreference } from '../components/BreathingToggle';
@@ -16,14 +16,11 @@ type Passage = {
     translation: string;
     verse: Verse;
     verses: Verse[];
-    previous_slug: string | null;
-    next_slug: string | null;
 };
 
-export default function Contemplate({ passage }: { passage: Passage | null }) {
+export default function Contemplate({ passage, theme }: { passage: Passage | null; theme: string }) {
     const [expanded, setExpanded] = useState(false);
     const breathing = useBreathingPreference();
-    const canExpand = (passage?.verses.length ?? 0) > 1;
 
     return (
         <QuietLayout>
@@ -32,20 +29,35 @@ export default function Contemplate({ passage }: { passage: Passage | null }) {
             <section className="relative mx-auto flex w-full max-w-2xl flex-1 flex-col items-center justify-center px-6 py-16 text-center sm:px-10">
                 {breathing.enabled ? (
                     <div
-                        className="breath-orb pointer-events-none absolute h-64 w-64 rounded-full bg-ivory/10 blur-2xl"
+                        className="pointer-events-none absolute inset-0 flex items-center justify-center"
                         aria-hidden="true"
-                    />
+                    >
+                        <div className="breath-orb h-72 w-72 rounded-full border border-ivory/25 bg-ivory/10 shadow-[0_0_80px_rgba(246,244,241,0.12)]" />
+                    </div>
                 ) : null}
 
                 {passage ? (
                     <article className="relative z-10 flex flex-col items-center gap-10">
+                        <p className="text-xs tracking-[0.28em] text-mist uppercase">
+                            Verse of the day
+                            {theme !== 'all' ? (
+                                <>
+                                    <span className="mx-3 text-crimson">·</span>
+                                    {theme}
+                                </>
+                            ) : null}
+                        </p>
                         <p className="text-xs tracking-[0.28em] text-mist uppercase">
                             {passage.reference}
                             <span className="mx-3 text-crimson">·</span>
                             {passage.translation}
                         </p>
 
-                        <blockquote className="font-serif text-3xl leading-relaxed text-ivory sm:text-4xl sm:leading-relaxed">
+                        <blockquote
+                            className={`font-serif text-3xl leading-relaxed text-ivory sm:text-4xl sm:leading-relaxed ${
+                                expanded ? 'passage-reveal' : ''
+                            }`}
+                        >
                             {expanded
                                 ? passage.verses.map((verse) => (
                                       <p key={verse.number} className="mb-6 last:mb-0">
@@ -58,7 +70,7 @@ export default function Contemplate({ passage }: { passage: Passage | null }) {
                                 : passage.verse.text}
                         </blockquote>
 
-                        {canExpand ? (
+                        <div className="flex items-center gap-8">
                             <button
                                 type="button"
                                 onClick={() => setExpanded((current) => !current)}
@@ -66,23 +78,20 @@ export default function Contemplate({ passage }: { passage: Passage | null }) {
                             >
                                 {expanded ? 'Return to the verse' : 'Read the passage'}
                             </button>
-                        ) : null}
-
-                        <div className="flex items-center gap-8 text-xs tracking-[0.22em] text-mist uppercase">
-                            {passage.previous_slug ? (
-                                <Link href={`/?passage=${passage.previous_slug}`} className="hover:text-ivory">
-                                    Previous
-                                </Link>
-                            ) : (
-                                <span className="opacity-30">Previous</span>
-                            )}
-                            {passage.next_slug ? (
-                                <Link href={`/?passage=${passage.next_slug}`} className="hover:text-ivory">
-                                    Next
-                                </Link>
-                            ) : (
-                                <span className="opacity-30">Next</span>
-                            )}
+                            <Form action="/atlas" method="post">
+                                {({ processing }) => (
+                                    <>
+                                        <input type="hidden" name="slug" value={passage.slug} />
+                                        <button
+                                            type="submit"
+                                            disabled={processing}
+                                            className="text-xs tracking-[0.22em] text-mist uppercase transition-colors hover:text-ivory"
+                                        >
+                                            Save verse
+                                        </button>
+                                    </>
+                                )}
+                            </Form>
                         </div>
                     </article>
                 ) : (

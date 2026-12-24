@@ -6,11 +6,12 @@ This repository is a Laravel Rust application (currently beta) with Inertia, Rea
 
 ## What is here
 
-- A single-verse contemplation view that can expand to the full passage
+- A verse-of-the-day contemplation view that can expand to the full passage
+- A theme setting that guides which readings appear
 - King James Version text stored in `database/data/kjv.json` and seeded into the `passages` table
-- An optional breathing animation, off by default, that stays still when `prefers-reduced-motion` is set
+- A breathing animation, on by default, that stays still when `prefers-reduced-motion` is set
 - Anonymous real-time presence on a Reverb presence channel
-- A foundation for a personal atlas: `atlas_moments` records and a placeholder `/atlas` view
+- Saving a verse to the personal atlas, where saved readings are listed
 
 Accounts are not required. Presence uses a random visitor id stored in the session.
 
@@ -78,7 +79,7 @@ Visit [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
 The `.env.example` Reverb credentials are local development defaults. Use unique secrets in production. Laravel Cloud can host managed Reverb instead of `reverb:start`.
 
-If Reverb is not running, the contemplation page still works. The presence line stays quiet until a connection succeeds.
+If Reverb is not running, the contemplation page still works. The presence line reads "You are here" until a live count is available.
 
 ## Tests and checks
 
@@ -113,8 +114,11 @@ Tests use SQLite and do not need a separate database server.
 
 | Method | Path | Purpose |
 | --- | --- | --- |
-| `GET` | `/` | Contemplate one verse. Optional `?passage=` slug |
-| `GET` | `/atlas` | Personal atlas placeholder |
+| `GET` | `/` | Contemplate the verse of the day |
+| `GET` | `/atlas` | Saved verses |
+| `POST` | `/atlas` | Save the current verse |
+| `GET` | `/settings` | Choose a theme for the verse of the day |
+| `POST` | `/settings` | Save the selected theme |
 | `POST` | `/broadcasting/auth` | Authorize Echo subscriptions, including guest presence |
 | `GET` | `/up` | Health check |
 | `GET` | `/api/version` | Framework version |
@@ -123,7 +127,7 @@ Tests use SQLite and do not need a separate database server.
 
 **passages** — slug, reference, book, chapter, verse range, translation, featured verse text, full passage text, sort order.
 
-**atlas_moments** — visitor key, optional user, passage, optional verse number and note, optional constellation coordinates, saved-at timestamp. This is the store the constellation view will read later.
+**atlas_moments** — visitor key, optional user, passage, optional verse number and note, optional constellation coordinates, saved-at timestamp.
 
 ## Scripture
 

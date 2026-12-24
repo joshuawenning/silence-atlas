@@ -3,13 +3,9 @@ use laravel::prelude::*;
 
 use crate::passages;
 
-#[laravel::query]
-pub struct ContemplationQuery {
-    passage: Option<String>,
-}
+pub async fn show(session: Session) -> laravel::Result<Page> {
+    let theme = passages::normalize_theme(session.get::<String>("theme").as_deref());
+    let passage = passages::verse_of_the_day(theme)?;
 
-pub async fn show(Query(query): Query<ContemplationQuery>) -> laravel::Result<Page> {
-    let passage = passages::contemplation(query.passage.as_deref())?;
-
-    Ok(inertia::render("Contemplate", props! { passage }))
+    Ok(inertia::render("Contemplate", props! { passage, theme }))
 }
