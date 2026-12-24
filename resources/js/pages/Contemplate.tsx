@@ -2,6 +2,7 @@ import { Form, Head, Link } from '@inertiajs/react';
 import { useState } from 'react';
 
 import BreathingToggle, { useBreathingPreference } from '../components/BreathingToggle';
+import LocalClock from '../components/LocalClock';
 import PresenceCount from '../components/PresenceCount';
 import QuietLayout from '../layouts/QuietLayout';
 
@@ -120,7 +121,10 @@ export default function Contemplate({ passage, theme }: { passage: Passage | nul
             </section>
 
             <footer className="flex items-center justify-between px-6 py-8 sm:px-10">
-                <PresenceCount />
+                <div className="flex flex-col gap-2">
+                    <LocalClock />
+                    <PresenceCount />
+                </div>
                 <BreathingToggle
                     enabled={breathing.enabled}
                     reducedMotion={breathing.reducedMotion}
