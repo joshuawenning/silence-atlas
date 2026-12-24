@@ -19,6 +19,7 @@ export default function SaveVerseButton({
                         disabled={processing}
                         aria-pressed={saved}
                         aria-label={saved ? 'Unsave verse' : 'Save verse'}
+                        onMouseDown={(event) => event.preventDefault()}
                         className="text-mist transition-colors hover:text-ivory"
                     >
                         <svg

@@ -2,6 +2,7 @@ import { Head, Link } from '@inertiajs/react';
 import { useEffect, useState } from 'react';
 
 import SaveVerseButton from '../../components/SaveVerseButton';
+import { selectedVerseNumbers } from '../../components/verseSelection';
 import QuietLayout from '../../layouts/QuietLayout';
 
 type Verse = {
@@ -29,6 +30,7 @@ export default function BibleChapter({
     saved: number[];
 }) {
     const [target, setTarget] = useState('');
+    const [highlighted, setHighlighted] = useState<number[]>([]);
 
     useEffect(() => {
         const syncTarget = () => {
@@ -44,6 +46,14 @@ export default function BibleChapter({
 
         return () => window.removeEventListener('hashchange', syncTarget);
     }, [slug, chapter, verses]);
+
+    useEffect(() => {
+        const syncHighlight = () => setHighlighted(selectedVerseNumbers());
+
+        document.addEventListener('selectionchange', syncHighlight);
+
+        return () => document.removeEventListener('selectionchange', syncHighlight);
+    }, []);
 
     return (
         <QuietLayout>
@@ -66,11 +76,13 @@ export default function BibleChapter({
                     {verses.map((verse) => {
                         const kept = saved.includes(verse.number);
                         const focused = target === `verse-${verse.number}`;
+                        const showBookmark = highlighted.includes(verse.number);
 
                         return (
                             <div
                                 key={verse.number}
                                 id={`verse-${verse.number}`}
+                                data-verse={verse.number}
                                 className="flex scroll-mt-24 items-start gap-4"
                             >
                                 <p className="flex-1 font-serif text-2xl leading-relaxed text-ivory">
@@ -83,14 +95,18 @@ export default function BibleChapter({
                                         verse.text
                                     )}
                                 </p>
-                                <SaveVerseButton
-                                    saved={kept}
-                                    fields={{
-                                        book_slug: slug,
-                                        chapter,
-                                        verse: verse.number,
-                                    }}
-                                />
+                                <div className="flex h-5 w-5 shrink-0 items-start justify-center">
+                                    {showBookmark ? (
+                                        <SaveVerseButton
+                                            saved={kept}
+                                            fields={{
+                                                book_slug: slug,
+                                                chapter,
+                                                verse: verse.number,
+                                            }}
+                                        />
+                                    ) : null}
+                                </div>
                             </div>
                         );
                     })}
