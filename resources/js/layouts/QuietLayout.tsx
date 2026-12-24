@@ -32,14 +32,15 @@ export default function QuietLayout({ children }: { children: ReactNode }) {
                         <span className="sr-only">Settings</span>
                         <svg
                             viewBox="0 0 24 24"
-                            className="h-4 w-4"
+                            className="h-5 w-5"
                             fill="none"
                             stroke="currentColor"
                             strokeWidth="1.5"
+                            strokeLinejoin="round"
                             aria-hidden="true"
                         >
-                            <path d="M12 15.25A3.25 3.25 0 1 0 12 8.75a3.25 3.25 0 0 0 0 6.5Z" />
-                            <path d="M19.4 13.1a7.6 7.6 0 0 0 .05-2.2l1.7-1.32-1.6-2.78-2.02.8a7.7 7.7 0 0 0-1.9-1.1L15.2 4h-3.2l-.43 2.5a7.7 7.7 0 0 0-1.9 1.1l-2.02-.8-1.6 2.78 1.7 1.32a7.6 7.6 0 0 0 0 2.2L6.05 14.4l1.6 2.78 2.02-.8a7.7 7.7 0 0 0 1.9 1.1L12 20h3.2l.43-2.5a7.7 7.7 0 0 0 1.9-1.1l2.02.8 1.6-2.78-1.75-1.32Z" />
+                            <circle cx="12" cy="12" r="3.15" />
+                            <path d="M10.49 2.92h3.02l1.23 2.47 2.61-.88 2.14 2.14-.88 2.61 2.47 1.23v3.02l-2.47 1.23.88 2.61-2.14 2.14-2.61-.88-1.23 2.47h-3.02l-1.23-2.47-2.61.88-2.14-2.14.88-2.61-2.47-1.23v-3.02l2.47-1.23-.88-2.61 2.14-2.14 2.61.88z" />
                         </svg>
                     </NavLink>
                 </nav>
