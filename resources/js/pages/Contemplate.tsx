@@ -1,11 +1,10 @@
 import { Head } from '@inertiajs/react';
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 
 import { useBreathingPreference } from '../components/BreathingToggle';
 import LocalClock from '../components/LocalClock';
 import PresenceCount from '../components/PresenceCount';
 import SaveVerseButton from '../components/SaveVerseButton';
-import { selectedVerseNumbers } from '../components/verseSelection';
 import QuietLayout from '../layouts/QuietLayout';
 
 type Verse = {
@@ -38,16 +37,7 @@ export default function Contemplate({
     saved: boolean;
 }) {
     const [expanded, setExpanded] = useState(false);
-    const [highlighted, setHighlighted] = useState(false);
     const breathing = useBreathingPreference();
-
-    useEffect(() => {
-        const syncHighlight = () => setHighlighted(selectedVerseNumbers().length > 0);
-
-        document.addEventListener('selectionchange', syncHighlight);
-
-        return () => document.removeEventListener('selectionchange', syncHighlight);
-    }, []);
 
     return (
         <QuietLayout>
@@ -78,7 +68,6 @@ export default function Contemplate({
                         </p>
 
                         <blockquote
-                            data-verse={passage.verse.number}
                             className={`font-serif text-3xl leading-relaxed text-ivory sm:text-4xl sm:leading-relaxed ${
                                 expanded ? 'passage-reveal' : ''
                             }`}
@@ -87,7 +76,6 @@ export default function Contemplate({
                                 ? passage.context.map((verse) => (
                                       <p
                                           key={verse.number}
-                                          data-verse={verse.number}
                                           className={`mb-6 last:mb-0 ${verse.featured ? 'text-ivory' : 'text-mist'}`}
                                       >
                                           <span className="mr-3 align-super font-sans text-xs tracking-widest text-mist">
@@ -111,7 +99,7 @@ export default function Contemplate({
                             >
                                 {expanded ? 'Hide context' : 'Reveal context'}
                             </button>
-                            {highlighted ? <SaveVerseButton saved={saved} fields={{ slug: passage.slug }} /> : null}
+                            <SaveVerseButton saved={saved} fields={{ slug: passage.slug }} />
                         </div>
                     </article>
                 ) : (
