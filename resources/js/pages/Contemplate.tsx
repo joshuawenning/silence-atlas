@@ -50,7 +50,11 @@ export default function Contemplate({ passage, theme }: { passage: Passage | nul
                             {passage.translation}
                         </p>
 
-                        <blockquote className="font-serif text-3xl leading-relaxed text-ivory sm:text-4xl sm:leading-relaxed">
+                        <blockquote
+                            className={`font-serif text-3xl leading-relaxed text-ivory sm:text-4xl sm:leading-relaxed ${
+                                expanded ? 'passage-reveal' : ''
+                            }`}
+                        >
                             {expanded
                                 ? passage.verses.map((verse) => (
                                       <p key={verse.number} className="mb-6 last:mb-0">
