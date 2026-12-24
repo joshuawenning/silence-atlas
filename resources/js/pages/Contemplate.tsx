@@ -114,10 +114,8 @@ export default function Contemplate({
             </section>
 
             <footer className="flex items-center justify-between px-6 py-8 sm:px-10">
-                <div className="flex flex-col gap-2">
-                    <LocalClock />
-                    <PresenceCount />
-                </div>
+                <LocalClock />
+                <PresenceCount />
             </footer>
         </QuietLayout>
     );
