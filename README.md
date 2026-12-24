@@ -79,7 +79,7 @@ Visit [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
 The `.env.example` Reverb credentials are local development defaults. Use unique secrets in production. Laravel Cloud can host managed Reverb instead of `reverb:start`.
 
-If Reverb is not running, the contemplation page still works. The presence line stays quiet until a connection succeeds.
+If Reverb is not running, the contemplation page still works. The presence line reads "You are here" until a live count is available.
 
 ## Tests and checks
 

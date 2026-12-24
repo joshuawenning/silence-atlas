@@ -19,7 +19,7 @@ function LivePresenceCount() {
     }, [channel]);
 
     if (count === null) {
-        return <p className="text-xs tracking-[0.22em] text-mist uppercase">Presence quiet</p>;
+        return <p className="text-xs tracking-[0.22em] text-mist uppercase">You are here</p>;
     }
 
     const label = count === 1 ? '1 person contemplating' : `${count} people contemplating`;
@@ -34,7 +34,7 @@ function LivePresenceCount() {
 
 export default function PresenceCount() {
     if (!import.meta.env.VITE_REVERB_APP_KEY) {
-        return <p className="text-xs tracking-[0.22em] text-mist uppercase">Presence quiet</p>;
+        return <p className="text-xs tracking-[0.22em] text-mist uppercase">You are here</p>;
     }
 
     return <LivePresenceCount />;
