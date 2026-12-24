@@ -10,6 +10,7 @@ use crate::visitor;
 #[derive(Serialize)]
 struct SavedMoment {
     id: u64,
+    slug: String,
     reference: String,
     verse_text: String,
     saved_at: String,
@@ -44,6 +45,7 @@ pub async fn show(session: Session) -> laravel::Result<Page> {
             let verse_number = moment.verse_number.unwrap_or(moment.passage.verse_start);
             SavedMoment {
                 id: moment.id,
+                slug: moment.passage.slug.clone(),
                 reference: moment.passage.reference.clone(),
                 verse_text: moment.passage.verse_text.clone(),
                 saved_at: moment.saved_at.to_string(),
@@ -82,7 +84,7 @@ pub async fn store(session: Session, Valid(input): Valid<SaveMoment>) -> laravel
 pub async fn destroy(session: Session, Valid(input): Valid<SaveMoment>) -> laravel::Result<Redirect> {
     let visitor_key = visitor::id(&session);
     let Some(passage) = find_passage(&input).await? else {
-        return Ok(redirect_after_save(&input).with("status", "Verse removed."));
+        return Ok(Redirect::back().with("status", "Verse removed."));
     };
 
     if let Some(moment) = AtlasMoment::query()
@@ -93,7 +95,7 @@ pub async fn destroy(session: Session, Valid(input): Valid<SaveMoment>) -> larav
         moment.delete().await?;
     }
 
-    Ok(redirect_after_save(&input).with("status", "Verse removed."))
+    Ok(Redirect::back().with("status", "Verse removed."))
 }
 
 async fn resolve_passage(input: &SaveMoment) -> laravel::Result<(Passage, i64)> {

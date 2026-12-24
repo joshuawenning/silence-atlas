@@ -1,9 +1,11 @@
 import { Head, Link } from '@inertiajs/react';
 
+import SaveVerseButton from '../components/SaveVerseButton';
 import QuietLayout from '../layouts/QuietLayout';
 
 type Moment = {
     id: number;
+    slug: string;
     reference: string;
     verse_text: string;
     saved_at: string;
@@ -36,7 +38,10 @@ export default function Atlas({ moments }: { moments: Moment[] }) {
                     <ul className="mt-10 flex w-full max-w-xl flex-col gap-8 text-left">
                         {moments.map((moment) => (
                             <li key={moment.id} className="border-t border-ivory/10 pt-6">
-                                <p className="text-xs tracking-[0.22em] text-mist uppercase">{moment.reference}</p>
+                                <div className="flex items-start justify-between gap-4">
+                                    <p className="text-xs tracking-[0.22em] text-mist uppercase">{moment.reference}</p>
+                                    <SaveVerseButton saved fields={{ slug: moment.slug }} />
+                                </div>
                                 <Link
                                     href={moment.href}
                                     className="mt-3 block font-serif text-2xl leading-relaxed text-ivory transition-colors hover:text-ivory/80"
