@@ -73,7 +73,8 @@ async fn a_guest_can_save_and_unsave_a_verse_from_the_bible(app: Application) {
         .assert_ok()
         .assert_inertia()
         .component("Bible/Chapter")
-        .equals("saved", vec![27_i64]);
+        .equals("saved", vec![27_i64])
+        .equals("highlights.27", "My peace I give to you");
 
     app.get("/atlas")
         .with_cookies_from(&saved)

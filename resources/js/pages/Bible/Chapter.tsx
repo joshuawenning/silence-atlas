@@ -19,6 +19,7 @@ export default function BibleChapter({
     previous,
     next,
     saved,
+    highlights: keptHighlights,
 }: {
     book: string;
     slug: string;
@@ -28,6 +29,7 @@ export default function BibleChapter({
     previous: number | null;
     next: number | null;
     saved: number[];
+    highlights: Record<string, string>;
 }) {
     const [target, setTarget] = useState('');
     const [highlighted, setHighlighted] = useState<number[]>([]);
@@ -91,6 +93,7 @@ export default function BibleChapter({
                         const kept = saved.includes(verse.number);
                         const focused = target === `verse-${verse.number}`;
                         const showBookmark = highlighted.includes(verse.number);
+                        const keptHighlight = keptHighlights[String(verse.number)] ?? null;
 
                         return (
                             <div
@@ -104,11 +107,7 @@ export default function BibleChapter({
                                         {verse.number}
                                     </span>
                                     <span data-verse-text>
-                                        {focused ? (
-                                            <span className="rounded-sm bg-ivory/10 px-1">{verse.text}</span>
-                                        ) : (
-                                            verse.text
-                                        )}
+                                        <MarkedVerse text={verse.text} highlight={keptHighlight} focused={focused} />
                                     </span>
                                 </p>
                                 <div className="flex h-5 w-5 shrink-0 items-start justify-center">
@@ -149,5 +148,21 @@ export default function BibleChapter({
                 </div>
             </section>
         </QuietLayout>
+    );
+}
+
+function MarkedVerse({ text, highlight, focused }: { text: string; highlight: string | null; focused: boolean }) {
+    const start = highlight ? text.indexOf(highlight) : -1;
+
+    if (!highlight || start === -1) {
+        return focused ? <span className="rounded-sm bg-ivory/10 px-1">{text}</span> : text;
+    }
+
+    return (
+        <>
+            {text.slice(0, start)}
+            <span className="rounded-sm bg-ivory/10 px-1">{highlight}</span>
+            {text.slice(start + highlight.length)}
+        </>
     );
 }
