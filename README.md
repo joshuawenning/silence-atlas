@@ -1,18 +1,20 @@
-# Global Silence Atlas
+# Silence Atlas
 
-A contemplative web app for sitting with a single Scripture verse. The Global Silence Atlas is quiet on purpose: charcoal, white, and a spare crimson accent; one reading at a time; an optional breath; and a live count of how many people are contemplating with you.
+> Contemplative web app for sitting with scripture
+
+Silence Atlas is a contemplative web app for sitting with a single scripture verse. It's quiet on purpose, offering one reading at a time and a live count of how many people are contemplating with you.
 
 This repository is a Laravel Rust application (currently beta) with Inertia, React, TypeScript, Tailwind, and Vite Plus.
 
-## What is here
+## What Is Here
 
 - A verse-of-the-day contemplation view that can reveal surrounding context
 - A Bible link in the main navigation, opening a reader for the whole Berean Standard Bible
-- A theme setting that guides which readings appear, and an animation setting for the breath
+- A theme setting that guides which readings appear
 - Berean Standard Bible text stored in `database/data/bsb.json` and seeded into the `passages` table
-- A breathing animation, on by default, that can be turned off in Settings and stays still when `prefers-reduced-motion` is set
+- A breathing animation, on by default
 - Anonymous real-time presence on a Reverb presence channel
-- Saving the verse of the day with one click, or a Bible verse after highlighting it; the Bible and the atlas mark the highlighted words, a saved verse opens that reading in its chapter, and a removal from the atlas can be undone
+- Saving the verse of the day with one click, or a Bible verse after highlighting it
 
 Accounts are not required. Presence uses a random visitor id stored in the session.
 
@@ -71,7 +73,7 @@ Visit [http://127.0.0.1:8000](http://127.0.0.1:8000).
 
 `laravel dev` starts the HTTP server, a queue worker, and Vite. Broadcasting uses the queue, so the worker needs to be running for server-sent events. Presence membership itself is tracked by Reverb once the browser has authorized the `presence-contemplation` channel.
 
-### Reverb locally
+### Reverb Locally
 
 1. Enable the `reverb` Cargo feature (already set in `Cargo.toml`).
 2. Keep `BROADCAST_CONNECTION=reverb` and the `REVERB_*` values from `.env.example`.
@@ -82,7 +84,7 @@ The `.env.example` Reverb credentials are local development defaults. Use unique
 
 If Reverb is not running, the contemplation page still works. The footer shows the visitor's local date and time.
 
-## Tests and checks
+## Tests and Checks
 
 ```bash
 cargo test
@@ -93,52 +95,6 @@ npm run build
 ```
 
 Tests use SQLite and do not need a separate database server.
-
-## Structure
-
-| Path | Role |
-| --- | --- |
-| `src/routes/web.rs` | `/` contemplation and `/atlas` placeholder |
-| `src/routes/channels.rs` | Guest authorization for `presence-contemplation` |
-| `src/http/handlers/` | Inertia handlers |
-| `src/passages.rs` | Loads the BSB catalog from the data file |
-| `src/models/passage.rs` | Seeded Scripture passages |
-| `src/models/atlas_moment.rs` | Saved verses or moments for the future constellation |
-| `database/data/bsb.json` | Daily BSB readings |
-| `database/data/bsb-bible.json` | Full public-domain BSB text |
-| `database/migrations/` | Users, sessions, cache, jobs, passages, atlas moments |
-| `database/seeders/` | Passage seeder |
-| `resources/js/pages/Contemplate.tsx` | Single-verse view, expand, breath, presence |
-| `resources/js/pages/Settings.tsx` | Theme and animation settings |
-| `resources/js/pages/Atlas.tsx` | Constellation placeholder |
-| `resources/js/components/` | Breathing toggle, presence count, clock, and save control |
-
-## Routes
-
-| Method | Path | Purpose |
-| --- | --- | --- |
-| `GET` | `/` | Contemplate the verse of the day |
-| `GET` | `/atlas` | Saved verses |
-| `POST` | `/atlas` | Save a verse from the daily reading or the Bible |
-| `DELETE` | `/atlas` | Unsave a saved verse |
-| `GET` | `/settings` | Choose a theme for the verse of the day |
-| `GET` | `/bible` | Browse the whole Bible |
-| `GET` | `/bible/{book}` | List a book's chapters |
-| `GET` | `/bible/{book}/{chapter}` | Read a chapter |
-| `POST` | `/settings` | Save the selected theme |
-| `POST` | `/broadcasting/auth` | Authorize Echo subscriptions, including guest presence |
-| `GET` | `/up` | Health check |
-| `GET` | `/api/version` | Framework version |
-
-## Data model
-
-**passages** — slug, reference, book, chapter, verse range, translation, featured verse text, full passage text, sort order.
-
-**atlas_moments** — visitor key, optional user, passage, optional verse number, optional highlighted words, optional note, optional constellation coordinates, saved-at timestamp.
-
-## Scripture
-
-The included readings are from the Berean Standard Bible, which is in the public domain. The text lives in `database/data/bsb.json`, not in React components.
 
 ## License
 
